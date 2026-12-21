@@ -1,67 +1,119 @@
 import { api } from '../api.js';
 import { store } from '../state.js';
 import { attachToHost } from '../host.js';
-import { showToast, showPromptModal, showDeleteConfirmModal } from '../modals.js';
+import { showToast, showPromptModal, showMoveCopyModal, showDeleteConfirmModal } from '../modals.js';
+
+let activeFocusPath = null;
+let frozen = false;
 
 export async function renderTacticalView(stage) {
   const s = store.state;
   const listing = await api.search('', '', '');
   const files = listing.files || [];
-  const focusFile = files.find((f) => f.path.includes('california') || f.path.includes('norfolk')) || files[0];
+
+  const orbitCandidates = files.filter((f) =>
+    f.path.includes('california') || f.path.includes('norfolk') || f.path.includes('hormuz') || f.path.includes('radar')
+  ).slice(0, 6);
+
+  const focusFile = files.find((f) => f.path === activeFocusPath) || orbitCandidates[0] || files[0];
+  if (focusFile) activeFocusPath = focusFile.path;
+
+  const orbitCoords = [
+    { left: '43%', top: '34%' },
+    { left: '58%', top: '35%' },
+    { left: '36%', top: '57%' },
+    { left: '63%', top: '58%' },
+    { left: '48%', top: '24%' },
+    { left: '51%', top: '69%' }
+  ];
 
   stage.innerHTML = `
     <div class="tactical-field">
       <div class="tactical-banner">
-        <strong style="color:#fff200;letter-spacing:0.06em;">CONCEPT ULTRA B · TACTICAL INTENT FIELD (POST-FOLDER / POST-TABLE / POST-CHAT)</strong>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="mono" style="color:#86efac;">?intent=${encodeURIComponent(s.intent)} · ${files.length} files</span>
-          <button class="hds-btn hds-btn-outline hds-btn-sm" id="tac-back-chat" type="button">Back to Mappy Chat</button>
+        <strong class="mono" style="color:#fff200;">CONCEPT ULTRA B · TACTICAL INTENT FIELD (POST-FOLDER / POST-TABLE / POST-CHAT)</strong>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="mono" style="color:#22c55e;">?intent=${encodeURIComponent(s.intent)} · ${files.length} files</span>
+          <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="tac-back-chat" type="button">Back to Mappy Chat</button>
         </div>
       </div>
 
-      <!-- Concentric Tactical Horizon Rings -->
-      <div class="tactical-ring" style="width:240px;height:240px;"></div>
-      <div class="tactical-ring" style="width:440px;height:440px;"></div>
-      <div class="tactical-ring" style="width:660px;height:660px;"></div>
+      <!-- 3 Concentric Tactical Orbit Rings -->
+      <div class="tactical-ring" style="width:700px;height:700px;border:1.5px dashed #4f5152;">
+        <span class="tactical-ring-lbl" style="color:#696c6e;">ARCHIVE HORIZON</span>
+      </div>
+      <div class="tactical-ring" style="width:470px;height:470px;border:1.5px dashed #939698;">
+        <span class="tactical-ring-lbl" style="color:#696c6e;">SUPPORTING CONTEXT</span>
+      </div>
+      <div class="tactical-ring" style="width:240px;height:240px;border:1.5px dashed #7dc8ec;">
+        <span class="tactical-ring-lbl" style="color:#7dc8ec;">HIGH MISSION RELEVANCE</span>
+      </div>
+
+      <!-- Orbiting Relevance Nodes -->
+      ${orbitCandidates.map((f, i) => `
+        <button class="tactical-orbit-node ${f.path === focusFile?.path ? 'active' : ''}"
+                style="left:${orbitCoords[i].left};top:${orbitCoords[i].top};"
+                data-tac-node="${f.path}" type="button">
+          ${f.name}
+        </button>
+      `).join('')}
 
       <!-- Left: Lineage X-Ray Lens -->
       <aside class="tactical-lens-left">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#7dc8ec;margin-bottom:6px;">LINEAGE X-RAY LENS</div>
-        <p style="margin:0 0 8px;font-size:11.5px;color:#b8bec2;">Exposes live DataStream edges &amp; byte rollups for active intent:</p>
-        <div class="mono" style="font-size:11px;color:#f5fcff;line-height:1.6;">
+        <div class="mono" style="font-size:12px;font-weight:700;color:#7dc8ec;margin-bottom:8px;">LINEAGE X-RAY LENS</div>
+        <p style="margin:0 0 10px;font-size:11.5px;color:#b8bec2;">Exposes live DataStream edges &amp; provenance for active mission focus:</p>
+        <div class="mono" style="font-size:11px;color:#f5fcff;line-height:1.65;">
           parcel_loss_scores_915k.csv →<br/>
-          ca_wildfire_risk_2026_q4.parquet →<br/>
+          ${focusFile?.name || 'ca_wildfire_risk_2026_q4.parquet'} →<br/>
           fire_perimeter_v4.geojson
         </div>
       </aside>
 
       <!-- Center: Editable Mission Intent Core -->
       <div class="tactical-core">
-        <div style="font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:#fff200;margin-bottom:2px;">MISSION INTENT CORE (EDIT &amp; PRESS ENTER)</div>
+        <div class="mono" style="font-size:10.5px;font-weight:700;color:#fff200;margin-bottom:2px;">MISSION INTENT CORE</div>
         <input class="tactical-core-input" id="tac-intent-input" value="${s.intent.replace(/"/g, '&quot;')}" aria-label="Mission Intent Core" />
       </div>
 
-      <!-- Right: Radial Action Lens -->
+      <!-- Right: Radial Action Lens (All 6 Actions from 30:319) -->
       <aside class="tactical-lens-right">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#fff200;margin-bottom:6px;">RADIAL ACTION LENS</div>
-        <p style="margin:0 0 10px;font-size:11.5px;color:#b8bec2;">Zero-chrome 1-gesture ops on <span class="mono">${focusFile?.name || 'dataset'}</span>:</p>
+        <div class="mono" style="font-size:12px;font-weight:700;color:#fff200;margin-bottom:8px;">RADIAL ACTION LENS</div>
+        <p style="margin:0 0 10px;font-size:11.5px;color:#b8bec2;">Zero-chrome 1-gesture ops on <span class="mono" style="color:#f5fcff;">${focusFile?.name || 'dataset'}</span>:</p>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           ${focusFile ? `<a class="hds-btn hds-btn-outline hds-btn-sm" href="${api.downloadUrl(focusFile.path)}" download>[Download]</a>` : ''}
-          <button class="hds-btn hds-btn-outline hds-btn-sm" id="tac-mkdir" type="button">[New Folder]</button>
-          <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-mount" type="button">[Mount to Raptor]</button>
-          <button class="hds-btn hds-btn-danger hds-btn-sm" id="tac-del" type="button">[Delete]</button>
+          <label class="hds-btn hds-btn-outline hds-btn-sm" style="cursor:pointer;">
+            [Upload Here]
+            <input type="file" id="tac-upload" multiple hidden />
+          </label>
+          <button class="hds-btn hds-btn-outline hds-btn-sm" id="tac-move" type="button">[Move]</button>
+          <button class="hds-btn hds-btn-outline hds-btn-sm" id="tac-copy" type="button">[Copy]</button>
+          <button class="hds-btn hds-btn-danger-outline hds-btn-sm" id="tac-del" type="button">[Delete]</button>
+          <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-mount" type="button">[Mount Notebook]</button>
         </div>
       </aside>
 
-      <!-- Bottom: Swarm Curators Approval Bar -->
+      <!-- Bottom: Swarm Curators Bar (1080x58) -->
       <div class="tactical-swarm-bar">
-        <span style="color:#b8bec2;">SWARM CURATORS: <strong style="color:#f5fcff;">@Ingest-Curator</strong> · <strong style="color:#f5fcff;">@Geo-Indexer</strong> · <strong style="color:#fff200;">@Dedupe-Agent</strong> proposes staging 2 active layers</span>
-        <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-approve" type="button">Approve</button>
+        <span style="color:#b8bec2;">
+          <strong class="mono" style="color:#7dc8ec;">SWARM CURATORS:</strong>
+          <strong style="color:#f5fcff;">@Ingest-Curator</strong> · <strong style="color:#f5fcff;">@Geo-Indexer</strong> · <strong style="color:#fff200;">@Dedupe-Agent</strong>
+          ${frozen ? '· Field frozen for snapshot inspection' : 'proposes staging 2 active layers'}
+        </span>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+          <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-approve" type="button">Approve</button>
+          <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="tac-freeze" type="button">${frozen ? 'Unfreeze' : 'Freeze'}</button>
+        </div>
       </div>
     </div>
   `;
 
   stage.querySelector('#tac-back-chat').addEventListener('click', () => store.set({ ultraSubMode: 'chat' }));
+
+  stage.querySelectorAll('[data-tac-node]').forEach((b) => {
+    b.addEventListener('click', () => {
+      activeFocusPath = b.getAttribute('data-tac-node');
+      renderTacticalView(stage);
+    });
+  });
 
   const inp = stage.querySelector('#tac-intent-input');
   inp.addEventListener('keydown', async (e) => {
@@ -75,22 +127,46 @@ export async function renderTacticalView(stage) {
     } catch (err) { showToast(err.message, 'error'); }
   });
 
+  stage.querySelector('#tac-upload').addEventListener('change', async (e) => {
+    if (!e.target.files?.length) return;
+    const res = await api.upload('uploads', e.target.files);
+    showToast(`Uploaded ${res.uploaded.length} file(s) to /uploads`, 'success');
+    renderTacticalView(stage);
+  });
+
+  stage.querySelector('#tac-move').addEventListener('click', async () => {
+    if (!focusFile) return;
+    const pick = await showMoveCopyModal('Move', 1);
+    if (pick) { await api.move([focusFile.path], pick.destinationFolder, pick.overwrite); showToast(`Moved to /${pick.destinationFolder || 'home'}`, 'success'); renderTacticalView(stage); }
+  });
+
+  stage.querySelector('#tac-copy').addEventListener('click', async () => {
+    if (!focusFile) return;
+    const pick = await showMoveCopyModal('Copy', 1);
+    if (pick) { await api.copy([focusFile.path], pick.destinationFolder, pick.overwrite); showToast(`Copied to /${pick.destinationFolder || 'home'}`, 'success'); renderTacticalView(stage); }
+  });
+
   stage.querySelector('#tac-mount').addEventListener('click', () => {
-    if (focusFile) { attachToHost(focusFile); showToast(`Mounted '${focusFile.name}' to Raptor`, 'success'); }
+    if (focusFile) { attachToHost(focusFile); showToast(`Mounted '${focusFile.name}' in Notebook & Raptor`, 'success'); }
   });
-  stage.querySelector('#tac-mkdir').addEventListener('click', async () => {
-    const name = await showPromptModal({ title: 'Create Folder', label: 'Folder name', placeholder: 'e.g. tactical-ops', confirmText: 'Create' });
-    if (name) { await api.createFolder('', name); showToast(`Created '${name}'`, 'success'); }
-  });
+
   stage.querySelector('#tac-del').addEventListener('click', async () => {
     if (focusFile && await showDeleteConfirmModal([focusFile])) {
       await api.remove([focusFile.path]);
+      activeFocusPath = null;
       showToast(`Deleted '${focusFile.name}'`, 'success');
       renderTacticalView(stage);
     }
   });
+
   stage.querySelector('#tac-approve').addEventListener('click', () => {
     if (focusFile) attachToHost(focusFile);
     showToast('Swarm Curator proposal approved & synced to Host', 'success');
+  });
+
+  stage.querySelector('#tac-freeze').addEventListener('click', () => {
+    frozen = !frozen;
+    showToast(frozen ? 'Intent orbit frozen' : 'Intent orbit resumed', 'info');
+    renderTacticalView(stage);
   });
 }

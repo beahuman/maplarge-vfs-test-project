@@ -737,5 +737,43 @@
     "links": [
       "datasets/sar-imagery/radar_tiles_manifest.json"
     ]
+  },
+  "datasets/california-insurance/radar_tiles/nexrad_socal_l2_20261218.tif": {
+    "bbox": [
+      -118.2,
+      33.1,
+      -115.5,
+      34.4
+    ],
+    "ingestedUtc": "2026-12-18T12:00:00.000Z",
+    "tags": [
+      "radar",
+      "geotiff",
+      "socal"
+    ],
+    "cluster": "sar",
+    "hub": 71,
+    "links": [
+      "datasets/california-insurance/fire_perimeter_v4.geojson"
+    ]
+  },
+  "datasets/california-insurance/radar_tiles/sentinel1_ventura_burn_scar.tif": {
+    "bbox": [
+      -119.3,
+      34.1,
+      -118.6,
+      34.6
+    ],
+    "ingestedUtc": "2026-12-18T12:00:00.000Z",
+    "tags": [
+      "sar",
+      "geotiff",
+      "ventura"
+    ],
+    "cluster": "sar",
+    "hub": 74,
+    "links": [
+      "datasets/california-insurance/ca_wildfire_risk_2026_q4.parquet"
+    ]
   }
 }

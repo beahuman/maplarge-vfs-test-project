@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { store } from '../state.js';
 import { iconSvg, formatBytes } from '../icons.js';
 import { attachToHost } from '../host.js';
-import { showToast } from '../modals.js';
+import { showToast, showPreviewModal } from '../modals.js';
 import { renderTacticalView } from './tacticalView.js';
 
 const messages = [
@@ -13,6 +13,8 @@ const messages = [
 ];
 let initialized = false;
 let activeSubTab = 'cards'; // 'cards' | 'plan'
+let confirmWrites = true;
+let showBboxChip = true;
 
 export async function renderUltraView(stage) {
   if (store.state.ultraSubMode === 'tactical') {
@@ -29,7 +31,7 @@ export async function renderUltraView(stage) {
     const defaultPlan = await api.plan('attach ca_wildfire_risk_2026_q4 and fire_perimeter_v4', '', []);
     messages.push({
       role: 'agent',
-      text: 'MAPPY · 2 MATCHED LAYERS + STAGING PLAN',
+      text: 'Staged 2 primary California wildfire layers and cross-referenced GeoParquet bounds for Raptor.',
       model: 'Cloudflare Workers AI ready',
       matched: files.filter((f) => f.path.includes('california-insurance')).slice(0, 4),
       plan: defaultPlan,
@@ -40,10 +42,10 @@ export async function renderUltraView(stage) {
   stage.innerHTML = `
     <div class="m4-chat-modal">
       <div class="m4-head">
-        <strong style="display:flex;align-items:center;gap:6px;color:#fff200;font-size:12px;letter-spacing:0.04em;">
+        <strong class="mono" style="display:flex;align-items:center;gap:8px;color:#fff200;font-size:12px;">
           ${iconSvg('sparkle', 15)} MAPPY · HOST CONTEXT SYNCED
         </strong>
-        <span class="hds-tag">${s.host === 'raptor' ? 'California Insurance' : 'Data Studio'} · ${files.length} files</span>
+        <span class="hds-tag">${s.host === 'raptor' ? 'California Insurance' : 'Data Studio'} (/${s.path || 'home'}/ · ${files.length} files)</span>
       </div>
 
       <div class="m4-body" id="m4-body">
@@ -51,32 +53,38 @@ export async function renderUltraView(stage) {
       </div>
 
       <div class="m4-foot">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-          <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <span class="hds-tag">Raptor BBox: CA / Norfolk</span>
-            <span class="hds-tag hds-tag-yellow">${s.attachedLayers.length} files attached</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${showBboxChip ? `
+              <button class="hds-tag hds-tag-yellow" id="m4-dismiss-bbox" type="button" style="cursor:pointer;">
+                × Raptor BBox: CA / Norfolk
+              </button>
+            ` : ''}
+            <span class="hds-tag hds-tag-yellow">× ${s.attachedLayers.length} files attached</span>
           </div>
-          <div style="display:flex;gap:4px;">
-            <button class="hds-btn hds-btn-sm ${activeSubTab === 'cards' ? 'hds-btn-primary' : 'hds-btn-outline'}" id="m4-tab-cards" type="button">Cards</button>
-            <button class="hds-btn hds-btn-sm ${activeSubTab === 'plan' ? 'hds-btn-primary' : 'hds-btn-outline'}" id="m4-tab-plan" type="button">Diff Plan</button>
-            <button class="hds-btn hds-btn-sm hds-btn-outline" id="m4-tab-orbit" type="button">Intent Orbit</button>
+          <div class="m4-subtabs" role="tablist">
+            <button class="m4-subtab ${activeSubTab === 'cards' ? 'active' : ''}" id="m4-tab-cards" type="button">Cards</button>
+            <button class="m4-subtab ${activeSubTab === 'plan' ? 'active' : ''}" id="m4-tab-plan" type="button">Diff Plan</button>
+            <button class="m4-subtab" id="m4-tab-orbit" type="button">Intent Orbit</button>
           </div>
         </div>
 
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button class="hds-btn hds-btn-ghost hds-btn-sm" data-m4-quick="Summarize CA wildfire files" type="button">Summarize CA wildfire</button>
-          <button class="hds-btn hds-btn-ghost hds-btn-sm" data-m4-quick="Attach fire perimeter to Raptor" type="button">Attach fire perimeter</button>
-          <button class="hds-btn hds-btn-ghost hds-btn-sm" data-m4-quick="Copy geojson to uploads" type="button">Copy geojson</button>
-        </div>
-
-        <div style="display:flex;gap:6px;">
-          <input class="hds-input" id="m4-input" style="flex:1;" placeholder="Ask Mappy (Workers AI Llama-3.2-3B) or stage file ops…" />
+        <div class="m4-input-box">
+          <input class="m4-input-field" id="m4-input" placeholder="Ask Mappy to stage, filter, move, or attach layers to Raptor..." />
           <button class="hds-btn hds-btn-primary hds-btn-icon" id="m4-send" type="button" aria-label="Send">${iconSvg('send', 14)}</button>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#939698;">
-          <span class="hds-tag">Mode: Confirm Writes</span>
-          <span class="mono">${files.length} files · ${formatBytes(listing.totalSizeBytes)}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label class="hds-btn hds-btn-cyan-outline" style="width:28px;height:28px;padding:0;cursor:pointer;" title="Upload files to VFS">
+              ${iconSvg('plus', 14)}
+              <input type="file" id="m4-upload" multiple hidden />
+            </label>
+            <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="m4-mode-toggle" type="button">
+              Mode: ${confirmWrites ? 'Confirm Writes' : 'Read-Only'}
+            </button>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:#fff200;">${files.length} files · ${formatBytes(listing.totalSizeBytes)}</span>
         </div>
       </div>
     </div>
@@ -85,32 +93,47 @@ export async function renderUltraView(stage) {
   function renderMessage(m, idx) {
     if (m.role === 'user') {
       return `
-        <div style="border:1px solid #0094d9;border-radius:8px;padding:10px 12px;background:rgba(0,148,217,0.08);">
-          <div style="font-size:10px;font-weight:700;color:#7dc8ec;margin-bottom:4px;">OPERATOR</div>
-          <div style="font-size:12.5px;">${m.text}</div>
+        <div style="background:#181a1b;border:1px solid #0094d9;border-radius:8px;padding:8px 12px;">
+          <div class="mono" style="font-size:11px;font-weight:700;color:#0094d9;margin-bottom:4px;">OPERATOR</div>
+          <div style="font-size:12px;color:#f5fcff;">${m.text}</div>
         </div>
       `;
     }
+    const attachCount = m.plan?.operations?.filter((o) => o.selected !== false).length || m.matched?.length || 2;
     return `
-      <div style="border:1px solid #4f5152;border-radius:8px;padding:10px 12px;background:#14181c;display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:10.5px;font-weight:700;color:#fff200;">${m.text}</span>
+      <div style="background:#181a1b;border:1px solid #4f5152;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="mono" style="font-size:11.5px;font-weight:700;color:#fff200;">MAPPY · ${m.matched?.length || 2} MATCHED LAYERS + STAGING PLAN</span>
           ${m.model ? `<span class="hds-tag hds-tag-blue">${m.model}</span>` : ''}
         </div>
+        <div style="font-size:12px;color:#b8bec2;">${m.text}</div>
         ${m.matched?.length && activeSubTab === 'cards' ? `
           <div class="m4-card-grid">
             ${m.matched.map((f) => `
-              <div class="m4-file-card">
-                <div style="display:flex;justify-content:space-between;"><span class="hds-tag hds-tag-yellow">${(f.extension || 'file').toUpperCase()}</span><span class="mono" style="font-size:10.5px;">${formatBytes(f.sizeBytes)}</span></div>
-                <strong style="font-size:11.5px;word-break:break-all;">${f.name}</strong>
+              <div class="m4-file-card" data-m4-preview="${f.path}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="hds-tag hds-tag-yellow mono">${(f.extension || 'file').toUpperCase()}</span>
+                  <span class="mono" style="font-size:10.5px;color:#b8bec2;">${formatBytes(f.sizeBytes)}</span>
+                </div>
+                <strong class="mono" style="font-size:11.5px;color:#f5fcff;word-break:break-all;">${f.name}</strong>
               </div>
             `).join('')}
           </div>
         ` : ''}
+        ${m.plan && activeSubTab === 'plan' ? `
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${m.plan.operations.map((o, oi) => `
+              <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:#222629;border:1px solid #4f5152;border-radius:6px;font-size:11px;">
+                <input type="checkbox" data-m4-op="${idx}:${oi}" ${o.selected !== false ? 'checked' : ''} />
+                <span class="mono" style="color:#f5fcff;">${o.action.toUpperCase()} ${o.sourcePath}</span>
+              </label>
+            `).join('')}
+          </div>
+        ` : ''}
         ${m.plan ? `
-          <div style="border:1px solid #2a2e32;border-radius:6px;padding:8px;background:#0c0f12;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span class="mono" style="font-size:11px;color:#b8bec2;">${m.plan.summary}</span>
-            ${!m.done ? `<button class="hds-btn hds-btn-primary hds-btn-sm" data-m4-exec="${idx}" type="button">Approve &amp; Execute</button>` : `<span class="hds-tag hds-tag-blue">Executed</span>`}
+          <div style="background:#222629;border:1px solid #4f5152;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="mono" style="font-size:11.5px;color:#fff200;">POST /api/raptor/attach</span>
+            ${!m.done ? `<button class="hds-btn hds-btn-primary hds-btn-sm" data-m4-exec="${idx}" type="button">Approve &amp; Attach [${attachCount}]</button>` : `<span class="hds-tag hds-tag-green">Attached</span>`}
           </div>
         ` : ''}
       </div>
@@ -141,26 +164,44 @@ export async function renderUltraView(stage) {
 
   stage.querySelector('#m4-send').addEventListener('click', send);
   stage.querySelector('#m4-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-  stage.querySelectorAll('[data-m4-quick]').forEach((b) => {
-    b.addEventListener('click', () => {
-      stage.querySelector('#m4-input').value = b.getAttribute('data-m4-quick');
-      send();
-    });
-  });
   stage.querySelector('#m4-tab-cards').addEventListener('click', () => { activeSubTab = 'cards'; renderUltraView(stage); });
   stage.querySelector('#m4-tab-plan').addEventListener('click', () => { activeSubTab = 'plan'; renderUltraView(stage); });
   stage.querySelector('#m4-tab-orbit').addEventListener('click', () => store.set({ ultraSubMode: 'tactical' }));
+  stage.querySelector('#m4-dismiss-bbox')?.addEventListener('click', () => { showBboxChip = false; renderUltraView(stage); });
+  stage.querySelector('#m4-mode-toggle').addEventListener('click', () => { confirmWrites = !confirmWrites; renderUltraView(stage); });
+  stage.querySelector('#m4-upload').addEventListener('change', async (e) => {
+    if (!e.target.files?.length) return;
+    const res = await api.upload(s.path, e.target.files);
+    showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
+    renderUltraView(stage);
+  });
+
+  stage.querySelectorAll('[data-m4-preview]').forEach((card) => {
+    card.addEventListener('click', () => showPreviewModal(card.getAttribute('data-m4-preview')));
+  });
+
+  stage.querySelectorAll('[data-m4-op]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const [mi, oi] = cb.getAttribute('data-m4-op').split(':').map(Number);
+      messages[mi].plan.operations[oi].selected = cb.checked;
+    });
+  });
 
   stage.querySelectorAll('[data-m4-exec]').forEach((b) => {
     b.addEventListener('click', async () => {
+      if (!confirmWrites) {
+        showToast('Switch to Confirm Writes mode to execute mutations', 'warn');
+        return;
+      }
       const msg = messages[Number(b.getAttribute('data-m4-exec'))];
-      const res = await api.executePlan(msg.plan.operations);
-      for (const op of msg.plan.operations.filter((o) => o.action === 'attach')) {
+      const ops = msg.plan.operations.filter((o) => o.selected !== false);
+      const res = await api.executePlan(ops);
+      for (const op of ops.filter((o) => o.action === 'attach')) {
         const f = files.find((x) => x.path === op.sourcePath) || { name: op.sourcePath.split('/').pop(), path: op.sourcePath };
         attachToHost(f);
       }
       msg.done = true;
-      showToast(`Mappy executed ${res.executed} operation(s)`, 'success');
+      showToast(`Mappy executed & attached ${res.executed} operation(s)`, 'success');
       renderUltraView(stage);
     });
   });

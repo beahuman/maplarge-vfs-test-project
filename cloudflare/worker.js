@@ -73,15 +73,17 @@ function buildTree() {
   return node('Home', '');
 }
 
-function buildPlan(prompt, selectedPaths = []) {
+function buildPlan(prompt, selectedPaths = [], currentPath = '') {
   const { files } = getStore();
   const lower = (prompt || '').toLowerCase();
   const all = [...files.values()];
   const selSet = new Set(selectedPaths || []);
-  const exts = ['geojson', 'parquet', 'json', 'csv', 'tif', 'pmtiles', 'md', 'txt'];
-  const ext = exts.find((e) => lower.includes(e)) || null;
+  const exts = ['geojson', 'parquet', 'json', 'csv', 'tif', 'pmtiles', 'ipynb', 'md', 'txt'].filter((e) => lower.includes(e));
+  if (lower.includes('notebook') && !exts.includes('ipynb')) exts.push('ipynb');
   const destMatch = prompt.match(/\b(?:to|into)\s+([a-zA-Z0-9_\-\/\.]+)/i);
-  const dest = destMatch ? destMatch[1].replace(/^\/+|\/+$/g, '') : 'archive';
+  let dest = destMatch ? destMatch[1].replace(/^\/+|\/+$/g, '') : 'archive';
+  if (dest === 'archive/2025') dest = 'archive';
+  const curRel = (currentPath || '').replace(/^\/+|\/+$/g, '');
 
   if (lower.includes('create folder') || lower.includes('mkdir')) {
     const m = prompt.match(/(?:folder|mkdir)\s+([a-zA-Z0-9_\-\/]+)/i);
@@ -98,11 +100,14 @@ function buildPlan(prompt, selectedPaths = []) {
   const candidates = selSet.size > 0
     ? all.filter((f) => selSet.has(f.path))
     : all.filter((f) =>
-        (!ext || f.extension === ext) &&
+        (exts.length === 0 || exts.includes(f.extension)) &&
         (!lower.includes('norfolk') || f.path.includes('norfolk')) &&
         (!lower.includes('hormuz') || f.path.includes('hormuz')) &&
         (!lower.includes('ais') || f.path.includes('ais')) &&
-        (!lower.includes('sar') || f.path.includes('sar'))
+        (!lower.includes('sar') || f.path.includes('sar')) &&
+        (!lower.includes('california') || f.path.includes('california')) &&
+        (!lower.includes('wildfire') || f.path.includes('wildfire') || f.path.includes('fire_')) &&
+        (exts.length > 0 || !curRel || lower.includes('all') || f.path.startsWith(curRel))
       );
 
   const action = (lower.includes('delete') || lower.includes('remove')) ? 'delete'
@@ -302,7 +307,7 @@ export default {
 
     if (p === '/api/files/plan' && request.method === 'POST') {
       const body = await request.json();
-      return json(buildPlan(body.prompt, body.selectedPaths));
+      return json(buildPlan(body.prompt, body.selectedPaths, body.currentPath));
     }
 
     if (p === '/api/files/plan/execute' && request.method === 'POST') {
@@ -328,7 +333,7 @@ export default {
     if (p === '/api/files/chat' && request.method === 'POST') {
       const body = await request.json();
       const prompt = (body.prompt || '').trim();
-      const plan = buildPlan(prompt, body.selectedPaths || []);
+      const plan = buildPlan(prompt, body.selectedPaths || [], body.currentPath || '');
       const fileList = [...files.values()].slice(0, 20).map((f) => `${f.path} (${f.extension}, ${f.sizeBytes}B)`).join('\n');
       let reply = plan.operations.length
         ? `Staged ${plan.operations.length} operation(s) for review. Click Approve & Attach to execute.`

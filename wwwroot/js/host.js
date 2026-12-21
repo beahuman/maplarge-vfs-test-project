@@ -31,15 +31,15 @@ export function renderHost(container) {
           </div>
         </div>
         <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
-          <table class="m1-table" style="color:#0f172a;">
-            <thead><tr style="background:#f8fafc;"><th style="padding:10px;text-align:left;">Dataset</th><th style="padding:10px;text-align:left;">BBox</th><th style="padding:10px;text-align:left;">Status</th><th style="padding:10px;text-align:left;">Visible</th></tr></thead>
+          <table style="width:100%;border-collapse:collapse;color:#0f172a;font-size:13px;">
+            <thead><tr style="background:#f8fafc;border-bottom:1px solid #cbd5e1;"><th style="padding:10px;text-align:left;">Dataset</th><th style="padding:10px;text-align:left;">BBox</th><th style="padding:10px;text-align:left;">Status</th><th style="padding:10px;text-align:left;">Visible</th></tr></thead>
             <tbody>
               ${s.attachedLayers.map((l, idx) => `
-                <tr>
-                  <td><strong>${l.name}</strong></td>
-                  <td class="mono">${l.bbox ? l.bbox.map((n) => n.toFixed(2)).join(', ') : 'Global'}</td>
-                  <td><span class="hds-tag hds-tag-blue">Attached</span></td>
-                  <td><input type="checkbox" data-host-layer="${idx}" ${l.visible ? 'checked' : ''} /></td>
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                  <td style="padding:10px;"><strong>${l.name}</strong></td>
+                  <td class="mono" style="padding:10px;">${l.bbox ? l.bbox.map((n) => n.toFixed(2)).join(', ') : 'Global'}</td>
+                  <td style="padding:10px;"><span class="hds-tag hds-tag-blue">Attached</span></td>
+                  <td style="padding:10px;"><input type="checkbox" data-host-layer="${idx}" ${l.visible ? 'checked' : ''} /></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -58,18 +58,5 @@ export function renderHost(container) {
     return;
   }
 
-  container.innerHTML = `
-    <img class="raptor-host-img" src="/assets/raptor-host-ui.png" alt="MapLarge Raptor California Insurance Host" />
-    <div class="host-top-controls">
-      <div class="host-switcher" role="group" aria-label="Mock Host Switcher">
-        <button class="host-switch-btn active" data-host="raptor" type="button">Raptor Geo</button>
-        <button class="host-switch-btn" data-host="studio" type="button">Data Studio</button>
-      </div>
-      <span class="hds-tag hds-tag-blue" style="background:#0b0f12;color:#7dc8ec;">${s.attachedLayers.filter((l) => l.visible).length} Attached</span>
-    </div>
-  `;
-
-  container.querySelectorAll('[data-host]').forEach((b) => {
-    b.addEventListener('click', () => store.set({ host: b.getAttribute('data-host') }));
-  });
+  container.innerHTML = `<img class="raptor-host-img" src="/assets/raptor-host-ui.png" alt="MapLarge Raptor California Insurance Host" />`;
 }

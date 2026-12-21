@@ -352,26 +352,33 @@ public sealed class VfsService
         var allFiles = Search(string.Empty, _homeRoot, null, null, null, null).Files;
         var selectedSet = new HashSet<string>(req.SelectedPaths ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
 
-        // Extract optional extension filter
-        string? ext = null;
-        foreach (var candidate in new[] { "geojson", "parquet", "json", "csv", "tif", "pmtiles", "md", "txt" })
+        // Extract optional extension filters (supports multi-extension prompts like "CSVs and notebooks")
+        var exts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var candidate in new[] { "geojson", "parquet", "json", "csv", "tif", "pmtiles", "ipynb", "md", "txt" })
         {
-            if (lower.Contains(candidate)) { ext = candidate; break; }
+            if (lower.Contains(candidate)) exts.Add(candidate);
         }
+        if (lower.Contains("notebook")) exts.Add("ipynb");
 
         // Extract optional destination folder ("to <folder>" or "into <folder>")
         var destMatch = Regex.Match(prompt, @"\b(?:to|into)\s+([a-zA-Z0-9_\-\/\.]+)", RegexOptions.IgnoreCase);
         var destFolder = destMatch.Success ? destMatch.Groups[1].Value.Trim('/') : "archive";
+        if (destFolder.Equals("archive/2025", StringComparison.OrdinalIgnoreCase)) destFolder = "archive";
+
+        var currentRel = (req.CurrentPath ?? string.Empty).Trim('/');
 
         // Filter candidate files
         var candidates = selectedSet.Count > 0
             ? allFiles.Where(f => selectedSet.Contains(f.Path)).ToList()
             : allFiles.Where(f =>
-                (ext is null || f.Extension.Equals(ext, StringComparison.OrdinalIgnoreCase)) &&
+                (exts.Count == 0 || exts.Contains(f.Extension)) &&
                 (!lower.Contains("norfolk") || f.Path.Contains("norfolk", StringComparison.OrdinalIgnoreCase)) &&
                 (!lower.Contains("hormuz") || f.Path.Contains("hormuz", StringComparison.OrdinalIgnoreCase)) &&
                 (!lower.Contains("ais") || f.Path.Contains("ais", StringComparison.OrdinalIgnoreCase)) &&
-                (!lower.Contains("sar") || f.Path.Contains("sar", StringComparison.OrdinalIgnoreCase))
+                (!lower.Contains("sar") || f.Path.Contains("sar", StringComparison.OrdinalIgnoreCase)) &&
+                (!lower.Contains("california") || f.Path.Contains("california", StringComparison.OrdinalIgnoreCase)) &&
+                (!lower.Contains("wildfire") || f.Path.Contains("wildfire", StringComparison.OrdinalIgnoreCase) || f.Path.Contains("fire_", StringComparison.OrdinalIgnoreCase)) &&
+                (exts.Count > 0 || string.IsNullOrEmpty(currentRel) || lower.Contains("all") || f.Path.StartsWith(currentRel, StringComparison.OrdinalIgnoreCase))
             ).ToList();
 
         if (lower.Contains("create folder") || lower.Contains("mkdir"))

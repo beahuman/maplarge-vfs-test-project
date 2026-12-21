@@ -1,6 +1,6 @@
 import { store } from './state.js';
 import { api } from './api.js';
-import { hydrateIcons } from './icons.js';
+import { hydrateIcons, iconSvg } from './icons.js';
 import { renderHost } from './host.js';
 import { showToast } from './modals.js';
 import { renderDialogView } from './views/dialogView.js';
@@ -10,6 +10,7 @@ import { renderUltraView } from './views/ultraView.js';
 
 const hostRoot = document.getElementById('host-root');
 const triggerBtn = document.getElementById('rail-vfs-trigger');
+const triggerIcon = document.getElementById('rail-vfs-icon');
 const popover = document.getElementById('vfs-launch-popover');
 const vfsLayer = document.getElementById('vfs-layer');
 const vfsStage = document.getElementById('vfs-stage');
@@ -22,8 +23,10 @@ async function renderApp() {
 
   renderHost(hostRoot);
 
-  triggerBtn.classList.toggle('open', s.vfsOpen || s.popoverOpen);
-  popover.classList.toggle('hidden', !s.popoverOpen || s.vfsOpen);
+  const showPopover = s.popoverOpen && !s.vfsOpen;
+  triggerBtn.classList.toggle('open', showPopover || s.vfsOpen);
+  triggerIcon.innerHTML = iconSvg(showPopover ? 'x' : 'database', 16);
+  popover.classList.toggle('hidden', !showPopover);
 
   if (!s.vfsOpen) {
     vfsLayer.classList.add('hidden');
@@ -32,15 +35,22 @@ async function renderApp() {
 
   vfsLayer.classList.remove('hidden');
 
-  document.getElementById('vfs-bar-path').textContent = `/${s.path || ''}`;
-  document.getElementById('vfs-deeplink-text').textContent = store.getDeepLinkQuery();
+  document.getElementById('vfs-bar-path').textContent = s.path ? `/${s.path}/` : '/home/';
+  const modeLabel = s.mode === 'dialog' ? 'table' : s.mode;
+  const conciseLink = s.mode === 'ultra' && s.ultraSubMode === 'tactical'
+    ? `?intent=${encodeURIComponent(s.intent)}`
+    : `?view=${modeLabel}&path=/${s.path || ''}`;
+  document.getElementById('vfs-deeplink-text').textContent = conciseLink;
+
   document.querySelectorAll('.vfs-bar-tab').forEach((t) => {
     t.classList.toggle('active', t.getAttribute('data-mode') === s.mode);
   });
 
   const isUltra = s.mode === 'ultra';
   document.getElementById('vfs-bar-upload-wrap').classList.toggle('hidden', isUltra);
-  document.getElementById('vfs-bar-intent-btn').classList.toggle('hidden', !isUltra);
+  const intentBtn = document.getElementById('vfs-bar-intent-btn');
+  intentBtn.classList.toggle('hidden', !isUltra);
+  intentBtn.classList.toggle('active-yellow', isUltra && s.ultraSubMode === 'tactical');
 
   try {
     if (s.mode === 'dialog') await renderDialogView(vfsStage);
@@ -49,7 +59,7 @@ async function renderApp() {
     else if (s.mode === 'ultra') await renderUltraView(vfsStage);
   } catch (err) {
     vfsStage.innerHTML = `
-      <div style="background:#0b0f12;border:1px solid #ef4444;border-radius:12px;padding:24px;color:#f5fcff;max-width:420px;text-align:center;">
+      <div style="background:#101315;border:1px solid #ef4444;border-radius:8px;padding:24px;color:#f5fcff;max-width:420px;text-align:center;">
         <h3 style="margin:0 0 8px;">Unable to load VFS view</h3>
         <p style="margin:0 0 12px;color:#b8bec2;">${err.message}</p>
         <button class="hds-btn hds-btn-primary" id="vfs-retry" type="button">Retry</button>
@@ -74,6 +84,13 @@ document.querySelectorAll('[data-launch-mode]').forEach((b) => {
   b.addEventListener('click', () => {
     store.set({ vfsOpen: true, popoverOpen: false, mode: b.getAttribute('data-launch-mode'), ultraSubMode: 'chat' });
   });
+});
+
+document.getElementById('vfs-bar-path-wrap').addEventListener('click', () => {
+  const p = store.state.path || '';
+  if (!p) return;
+  const idx = p.lastIndexOf('/');
+  store.set({ path: idx < 0 ? '' : p.slice(0, idx), selected: [], q: '' });
 });
 
 document.querySelectorAll('.vfs-bar-tab').forEach((tab) => {
@@ -140,5 +157,4 @@ window.addEventListener('drop', async (e) => {
 });
 
 store.subscribe(() => renderApp());
-// Do NOT overwrite URL on initial load if there are no params, keeping pure Raptor host entry
 renderApp();

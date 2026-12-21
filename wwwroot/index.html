@@ -11,44 +11,44 @@
   <!-- Live MapLarge Host Application (Raptor Host UI 194:146 / Data Studio) -->
   <div id="host-root" class="host-root"></div>
 
-  <!-- Native Left-Rail VFS Trigger Button (194:147: x=2, bottom=44, 36x36) -->
+  <!-- Native Left-Rail VFS Trigger Button (184:223: x=2, bottom=44, 36x36) -->
   <button class="vfs-rail-trigger" id="rail-vfs-trigger" type="button" title="Enter MapLarge VFS" aria-label="Enter MapLarge VFS">
-    <span data-icon="layers" data-size="18"></span>
+    <span id="rail-vfs-icon" data-icon="database" data-size="16"></span>
   </button>
 
-  <!-- Left-Rail Launch Popover ("ENTER MAPLARGE VFS · CHOOSE MODE" 06-1) -->
+  <!-- Left-Rail Launch Popover ("ENTER MAPLARGE VFS · CHOOSE MODE" 184:549) -->
   <div id="vfs-launch-popover" class="vfs-launch-popover hidden" role="dialog" aria-label="Enter MapLarge VFS">
     <div class="launch-pop-head">
-      <span>ENTER MAPLARGE VFS · CHOOSE MODE</span>
-      <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" id="launch-pop-close" type="button" aria-label="Close">
-        <span data-icon="x" data-size="14"></span>
+      <span class="launch-pop-title">ENTER MAPLARGE VFS · CHOOSE MODE</span>
+      <button class="launch-pop-close" id="launch-pop-close" type="button" aria-label="Close">
+        <span data-icon="x" data-size="16"></span>
       </button>
     </div>
     <div class="launch-pop-list">
       <button class="launch-pop-item" data-launch-mode="dialog" type="button">
-        <span class="launch-pop-ic" data-icon="table"></span>
-        <span>
+        <span class="launch-pop-ic" data-icon="table" data-size="22"></span>
+        <span class="launch-pop-text">
           <strong>Option 1 · Raptor File Dialog + AI Staging</strong>
           <small>Open floating VFS file table &amp; AI staging panel</small>
         </span>
       </button>
       <button class="launch-pop-item" data-launch-mode="spatial" type="button">
-        <span class="launch-pop-ic" data-icon="mapPin"></span>
-        <span>
+        <span class="launch-pop-ic" data-icon="compass" data-size="22"></span>
+        <span class="launch-pop-text">
           <strong>Option 2 · Geo-Temporal Spatial Explorer</strong>
           <small>Filter VFS files by map bounding box &amp; time</small>
         </span>
       </button>
       <button class="launch-pop-item" data-launch-mode="galaxy" type="button">
-        <span class="launch-pop-ic" data-icon="graph"></span>
-        <span>
+        <span class="launch-pop-ic" data-icon="graph" data-size="22"></span>
+        <span class="launch-pop-text">
           <strong>Option 3 · Semantic File Galaxy + SKILL.md</strong>
           <small>Explore file lineage graph &amp; connection cards</small>
         </span>
       </button>
       <button class="launch-pop-item" data-launch-mode="ultra" type="button">
-        <span class="launch-pop-ic" data-icon="sparkle"></span>
-        <span>
+        <span class="launch-pop-ic" data-icon="sparkle" data-size="22"></span>
+        <span class="launch-pop-text">
           <strong>Option 4 · Agentic Chat / Intent Field</strong>
           <small>Natural-language VFS assistant &amp; Tactical Intent Field</small>
         </span>
@@ -60,11 +60,16 @@
   <div id="vfs-layer" class="vfs-viewport-container hidden">
     <div id="vfs-stage" class="vfs-stage"></div>
 
-    <!-- Floating Bottom Main Menu Bar (VFS Top Bar 194:3517: height 74px, #0b0f12) -->
+    <!-- Floating Bottom Main Menu Bar (VFS Top Bar 194:3517) -->
     <nav id="vfs-bottom-bar" class="vfs-bottom-bar" aria-label="VFS Main Menu Bar">
-      <span class="vfs-bar-grip" aria-hidden="true">⋮</span>
-      <span class="vfs-bar-title">VFS</span>
-      <span class="vfs-bar-path" id="vfs-bar-path">/datasets/california-insurance/</span>
+      <div class="vfs-bar-left">
+        <span class="vfs-bar-grip" data-icon="dotsVertical" data-size="16" aria-hidden="true"></span>
+        <span class="vfs-bar-title">VFS</span>
+        <button class="vfs-bar-path-wrap" id="vfs-bar-path-wrap" type="button" title="Go up one folder">
+          <span class="vfs-bar-path-ic" data-icon="folder" data-size="16"></span>
+          <span class="vfs-bar-path" id="vfs-bar-path">/datasets/california-insurance/</span>
+        </button>
+      </div>
 
       <div class="vfs-bar-tabs" role="tablist">
         <button class="vfs-bar-tab" data-mode="dialog" role="tab" type="button">Table / Dialog</button>
@@ -73,22 +78,25 @@
         <button class="vfs-bar-tab" data-mode="ultra" role="tab" type="button">Agent Ultra</button>
       </div>
 
-      <button class="vfs-bar-deeplink" id="vfs-bar-deeplink" type="button" title="Copy Deep Link URL">
-        <span id="vfs-deeplink-text">?view=table&amp;path=/</span>
-      </button>
+      <div class="vfs-bar-right">
+        <button class="vfs-bar-deeplink" id="vfs-bar-deeplink" type="button" title="Copy Deep Link URL">
+          <span class="vfs-bar-link-ic" data-icon="link" data-size="16"></span>
+          <span id="vfs-deeplink-text">?view=table&amp;path=/</span>
+        </button>
 
-      <label class="hds-btn hds-btn-outline hds-btn-sm" id="vfs-bar-upload-wrap" style="cursor:pointer;">
-        <span data-icon="upload" data-size="13"></span> Upload
-        <input type="file" id="vfs-bar-upload" multiple hidden />
-      </label>
+        <label class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="vfs-bar-upload-wrap" style="cursor:pointer;">
+          <span data-icon="upload" data-size="14"></span> Upload
+          <input type="file" id="vfs-bar-upload" multiple hidden />
+        </label>
 
-      <button class="hds-btn hds-btn-outline hds-btn-sm hidden" id="vfs-bar-intent-btn" type="button">
-        <span data-icon="sparkle" data-size="13"></span> Intent Orbit
-      </button>
+        <button class="hds-btn hds-btn-cyan-outline hds-btn-sm hidden" id="vfs-bar-intent-btn" type="button">
+          <span data-icon="sparkle" data-size="14"></span> Intent Orbit
+        </button>
 
-      <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" id="vfs-close-btn" type="button" title="Close VFS (Esc)">
-        <span data-icon="x" data-size="14"></span>
-      </button>
+        <button class="hds-btn hds-btn-cyan-outline hds-btn-icon" id="vfs-close-btn" type="button" title="Close VFS (Esc)" aria-label="Close VFS">
+          <span data-icon="x" data-size="15"></span>
+        </button>
+      </div>
     </nav>
 
     <!-- Drag-and-Drop Upload Overlay -->
