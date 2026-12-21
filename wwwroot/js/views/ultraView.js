@@ -63,8 +63,14 @@ export async function renderUltraView(stage) {
           </div>
         </div>
 
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="hds-btn hds-btn-ghost hds-btn-sm" data-m4-quick="Summarize CA wildfire files" type="button">Summarize CA wildfire</button>
+          <button class="hds-btn hds-btn-ghost hds-btn-sm" data-m4-quick="Attach fire perimeter to Raptor" type="button">Attach fire perimeter</button>
+          <button class="hds-btn hds-btn-ghost hds-btn-sm" data-m4-quick="Copy geojson to uploads" type="button">Copy geojson</button>
+        </div>
+
         <div style="display:flex;gap:6px;">
-          <input class="hds-input" id="m4-input" style="flex:1;" placeholder="Ask Mappy (powered by Cloudflare Workers AI) or stage file ops…" />
+          <input class="hds-input" id="m4-input" style="flex:1;" placeholder="Ask Mappy (Workers AI Llama-3.2-3B) or stage file ops…" />
           <button class="hds-btn hds-btn-primary hds-btn-icon" id="m4-send" type="button" aria-label="Send">${iconSvg('send', 14)}</button>
         </div>
 
@@ -135,6 +141,12 @@ export async function renderUltraView(stage) {
 
   stage.querySelector('#m4-send').addEventListener('click', send);
   stage.querySelector('#m4-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+  stage.querySelectorAll('[data-m4-quick]').forEach((b) => {
+    b.addEventListener('click', () => {
+      stage.querySelector('#m4-input').value = b.getAttribute('data-m4-quick');
+      send();
+    });
+  });
   stage.querySelector('#m4-tab-cards').addEventListener('click', () => { activeSubTab = 'cards'; renderUltraView(stage); });
   stage.querySelector('#m4-tab-plan').addEventListener('click', () => { activeSubTab = 'plan'; renderUltraView(stage); });
   stage.querySelector('#m4-tab-orbit').addEventListener('click', () => store.set({ ultraSubMode: 'tactical' }));

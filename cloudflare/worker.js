@@ -336,26 +336,30 @@ export default {
       let modelUsed = 'deterministic-fallback';
 
       if (env.AI) {
-        try {
-          const aiRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
-            messages: [
-              {
-                role: 'system',
-                content: `You are Mappy, the MapLarge Virtual File System AI agent embedded in ${body.host || 'Raptor'}. Be concise (2 sentences max). Reference exact file paths from this VFS inventory when helpful:\n${fileList}`
-              },
-              { role: 'user', content: prompt }
-            ],
-            max_tokens: 160
-          });
-          if (aiRes && typeof aiRes.response === 'string' && aiRes.response.trim()) {
-            reply = aiRes.response.trim();
-            modelUsed = '@cf/meta/llama-3.1-8b-instruct';
+        const models = ['@cf/meta/llama-3.2-3b-instruct', '@cf/meta/llama-3.1-8b-instruct'];
+        for (const m of models) {
+          try {
+            const aiRes = await env.AI.run(m, {
+              messages: [
+                {
+                  role: 'system',
+                  content: `You are Mappy, the MapLarge Virtual File System AI agent embedded in ${body.host || 'Raptor'}. Be concise (2 sentences max). Reference exact file paths from this VFS inventory when helpful:\n${fileList}`
+                },
+                { role: 'user', content: prompt }
+              ],
+              max_tokens: 160
+            });
+            if (aiRes && typeof aiRes.response === 'string' && aiRes.response.trim()) {
+              reply = aiRes.response.trim();
+              modelUsed = m;
+              break;
+            }
+          } catch {
+            // Try fallback model
           }
-        } catch {
-          // Safe deterministic fallback
         }
       }
-      return json({ reply, model: modelUsed, plan: plan.operations.length ? plan : null });
+      return json({ reply, model: modelUsed, aiLive: modelUsed !== 'deterministic-fallback', plan: plan.operations.length ? plan : null });
     }
 
     return json({ error: 'Not found.' }, 404);

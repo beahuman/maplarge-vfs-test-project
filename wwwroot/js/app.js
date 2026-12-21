@@ -9,6 +9,7 @@ import { renderGalaxyView } from './views/galaxyView.js';
 import { renderUltraView } from './views/ultraView.js';
 
 const hostRoot = document.getElementById('host-root');
+const triggerBtn = document.getElementById('rail-vfs-trigger');
 const popover = document.getElementById('vfs-launch-popover');
 const vfsLayer = document.getElementById('vfs-layer');
 const vfsStage = document.getElementById('vfs-stage');
@@ -19,14 +20,9 @@ async function renderApp() {
   document.documentElement.setAttribute('data-theme', s.theme);
   document.documentElement.setAttribute('data-shape', s.shape);
 
-  renderHost(hostRoot, () => {
-    if (s.vfsOpen) {
-      store.set({ vfsOpen: false, popoverOpen: false });
-    } else {
-      store.set({ popoverOpen: !s.popoverOpen });
-    }
-  });
+  renderHost(hostRoot);
 
+  triggerBtn.classList.toggle('open', s.vfsOpen || s.popoverOpen);
   popover.classList.toggle('hidden', !s.popoverOpen || s.vfsOpen);
 
   if (!s.vfsOpen) {
@@ -53,7 +49,7 @@ async function renderApp() {
     else if (s.mode === 'ultra') await renderUltraView(vfsStage);
   } catch (err) {
     vfsStage.innerHTML = `
-      <div style="background:#101315;border:1px solid #ef4444;border-radius:10px;padding:24px;color:#f5fcff;max-width:420px;text-align:center;">
+      <div style="background:#0b0f12;border:1px solid #ef4444;border-radius:12px;padding:24px;color:#f5fcff;max-width:420px;text-align:center;">
         <h3 style="margin:0 0 8px;">Unable to load VFS view</h3>
         <p style="margin:0 0 12px;color:#b8bec2;">${err.message}</p>
         <button class="hds-btn hds-btn-primary" id="vfs-retry" type="button">Retry</button>
@@ -65,7 +61,15 @@ async function renderApp() {
 
 hydrateIcons(document);
 
-document.getElementById('launch-pop-close').addEventListener('click', () => store.set({ popoverOpen: false }));
+triggerBtn.addEventListener('click', () => {
+  if (store.state.vfsOpen) {
+    store.set({ vfsOpen: false, popoverOpen: false });
+  } else {
+    store.set({ popoverOpen: !store.state.popoverOpen }, false);
+  }
+});
+
+document.getElementById('launch-pop-close').addEventListener('click', () => store.set({ popoverOpen: false }, false));
 document.querySelectorAll('[data-launch-mode]').forEach((b) => {
   b.addEventListener('click', () => {
     store.set({ vfsOpen: true, popoverOpen: false, mode: b.getAttribute('data-launch-mode'), ultraSubMode: 'chat' });
@@ -106,7 +110,7 @@ window.addEventListener('keydown', (e) => {
       modalRoot.classList.add('hidden');
       modalRoot.innerHTML = '';
     } else if (store.state.popoverOpen) {
-      store.set({ popoverOpen: false });
+      store.set({ popoverOpen: false }, false);
     } else if (store.state.vfsOpen) {
       store.set({ vfsOpen: false });
     }
@@ -136,5 +140,5 @@ window.addEventListener('drop', async (e) => {
 });
 
 store.subscribe(() => renderApp());
-store.writeUrl();
+// Do NOT overwrite URL on initial load if there are no params, keeping pure Raptor host entry
 renderApp();

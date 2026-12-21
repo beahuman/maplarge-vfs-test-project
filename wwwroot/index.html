@@ -8,15 +8,20 @@
   <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-  <!-- Live MapLarge Host Application (Raptor Geo-Intelligence / Data Studio) -->
+  <!-- Live MapLarge Host Application (Raptor Host UI 194:146 / Data Studio) -->
   <div id="host-root" class="host-root"></div>
 
-  <!-- Left-Rail Launch Popover ("ENTER MAPLARGE VFS · CHOOSE MODE") -->
+  <!-- Native Left-Rail VFS Trigger Button (194:147: x=2, bottom=44, 36x36) -->
+  <button class="vfs-rail-trigger" id="rail-vfs-trigger" type="button" title="Enter MapLarge VFS" aria-label="Enter MapLarge VFS">
+    <span data-icon="layers" data-size="18"></span>
+  </button>
+
+  <!-- Left-Rail Launch Popover ("ENTER MAPLARGE VFS · CHOOSE MODE" 06-1) -->
   <div id="vfs-launch-popover" class="vfs-launch-popover hidden" role="dialog" aria-label="Enter MapLarge VFS">
     <div class="launch-pop-head">
       <span>ENTER MAPLARGE VFS · CHOOSE MODE</span>
       <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" id="launch-pop-close" type="button" aria-label="Close">
-        <span data-icon="x"></span>
+        <span data-icon="x" data-size="14"></span>
       </button>
     </div>
     <div class="launch-pop-list">
@@ -51,11 +56,11 @@
     </div>
   </div>
 
-  <!-- Active VFS Floating Layer (Modalities 1-4 rendered over Host) -->
-  <div id="vfs-layer" class="vfs-layer hidden">
+  <!-- VFS Viewport Container (194:152: 48px top/left/right, 24px bottom) -->
+  <div id="vfs-layer" class="vfs-viewport-container hidden">
     <div id="vfs-stage" class="vfs-stage"></div>
 
-    <!-- Floating Bottom Main Menu Bar (158:2940) -->
+    <!-- Floating Bottom Main Menu Bar (VFS Top Bar 194:3517: height 74px, #0b0f12) -->
     <nav id="vfs-bottom-bar" class="vfs-bottom-bar" aria-label="VFS Main Menu Bar">
       <span class="vfs-bar-grip" aria-hidden="true">⋮</span>
       <span class="vfs-bar-title">VFS</span>

@@ -4,15 +4,14 @@ function readUrlState() {
   const p = new URLSearchParams(window.location.search);
   const bboxRaw = p.get('bbox');
   const bbox = bboxRaw ? bboxRaw.split(',').map(Number) : null;
-  const hasExplicitVfs = p.has('vfs') || p.has('mode') || p.has('view');
   const rawMode = p.get('mode') || p.get('view') || 'dialog';
   return {
     host: p.get('host') === 'studio' ? 'studio' : 'raptor',
-    // Starts on pure Raptor Host (06-1) unless deep-linked directly into VFS
-    vfsOpen: p.get('vfs') === 'open' || (hasExplicitVfs && p.get('vfs') !== 'closed'),
+    // Strictly closed on initial load unless ?vfs=open is explicitly in the URL
+    vfsOpen: p.get('vfs') === 'open',
     popoverOpen: false,
     mode: ['dialog', 'spatial', 'galaxy', 'ultra'].includes(rawMode) ? rawMode : 'dialog',
-    ultraSubMode: p.get('ultra') === 'tactical' ? 'tactical' : 'chat', // 'chat' | 'tactical'
+    ultraSubMode: p.get('ultra') === 'tactical' ? 'tactical' : 'chat',
     path: p.get('path') ?? 'datasets/california-insurance',
     q: p.get('q') || '',
     ext: p.get('ext') || '',
