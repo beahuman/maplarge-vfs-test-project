@@ -59,9 +59,9 @@ async function renderApp() {
     else if (s.mode === 'ultra') await renderUltraView(vfsStage);
   } catch (err) {
     vfsStage.innerHTML = `
-      <div style="background:#101315;border:1px solid #ef4444;border-radius:8px;padding:24px;color:#f5fcff;max-width:420px;text-align:center;">
-        <h3 style="margin:0 0 8px;">Unable to load VFS view</h3>
-        <p style="margin:0 0 12px;color:#b8bec2;">${err.message}</p>
+      <div style="background:#101315;border:1px solid #ef4444;border-radius:0.5rem;padding:1.5rem;color:#f5fcff;max-width:26.25rem;text-align:center;">
+        <h3 style="margin:0 0 0.5rem;">Unable to load VFS view</h3>
+        <p style="margin:0 0 0.75rem;color:#b8bec2;">${err.message}</p>
         <button class="hds-btn hds-btn-primary" id="vfs-retry" type="button">Retry</button>
       </div>
     `;

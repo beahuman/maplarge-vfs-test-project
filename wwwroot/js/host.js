@@ -22,24 +22,24 @@ export function renderHost(container) {
 
   if (!isRaptor) {
     container.innerHTML = `
-      <div style="padding:24px 64px;height:100%;overflow:auto;background:#f1f5f9;color:#0f172a;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="padding:1.5rem 4rem;height:100%;overflow:auto;background:#f1f5f9;color:#0f172a;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
           <h2 style="margin:0;">MapLarge Data Studio · Staged Datasets (${s.attachedLayers.length})</h2>
           <div class="host-switcher">
             <button class="host-switch-btn" data-host="raptor" type="button">Raptor Geo</button>
             <button class="host-switch-btn active" data-host="studio" type="button">Data Studio</button>
           </div>
         </div>
-        <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
-          <table style="width:100%;border-collapse:collapse;color:#0f172a;font-size:13px;">
-            <thead><tr style="background:#f8fafc;border-bottom:1px solid #cbd5e1;"><th style="padding:10px;text-align:left;">Dataset</th><th style="padding:10px;text-align:left;">BBox</th><th style="padding:10px;text-align:left;">Status</th><th style="padding:10px;text-align:left;">Visible</th></tr></thead>
+        <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:0.5rem;overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;color:#0f172a;font-size:0.8125rem;">
+            <thead><tr style="background:#f8fafc;border-bottom:1px solid #cbd5e1;"><th style="padding:0.625rem;text-align:left;">Dataset</th><th style="padding:0.625rem;text-align:left;">BBox</th><th style="padding:0.625rem;text-align:left;">Status</th><th style="padding:0.625rem;text-align:left;">Visible</th></tr></thead>
             <tbody>
               ${s.attachedLayers.map((l, idx) => `
                 <tr style="border-bottom:1px solid #e2e8f0;">
-                  <td style="padding:10px;"><strong>${l.name}</strong></td>
-                  <td class="mono" style="padding:10px;">${l.bbox ? l.bbox.map((n) => n.toFixed(2)).join(', ') : 'Global'}</td>
-                  <td style="padding:10px;"><span class="hds-tag hds-tag-blue">Attached</span></td>
-                  <td style="padding:10px;"><input type="checkbox" data-host-layer="${idx}" ${l.visible ? 'checked' : ''} /></td>
+                  <td style="padding:0.625rem;"><strong>${l.name}</strong></td>
+                  <td class="mono" style="padding:0.625rem;">${l.bbox ? l.bbox.map((n) => n.toFixed(2)).join(', ') : 'Global'}</td>
+                  <td style="padding:0.625rem;"><span class="hds-tag hds-tag-blue">Attached</span></td>
+                  <td style="padding:0.625rem;"><input type="checkbox" data-host-layer="${idx}" ${l.visible ? 'checked' : ''} /></td>
                 </tr>
               `).join('')}
             </tbody>

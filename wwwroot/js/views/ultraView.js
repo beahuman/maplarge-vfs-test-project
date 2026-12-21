@@ -42,7 +42,7 @@ export async function renderUltraView(stage) {
   stage.innerHTML = `
     <div class="m4-chat-modal">
       <div class="m4-head">
-        <strong class="mono" style="display:flex;align-items:center;gap:8px;color:#fff200;font-size:12px;">
+        <strong class="mono" style="display:flex;align-items:center;gap:0.5rem;color:#fff200;font-size:0.75rem;">
           ${iconSvg('sparkle', 15)} MAPPY · HOST CONTEXT SYNCED
         </strong>
         <span class="hds-tag">${s.host === 'raptor' ? 'California Insurance' : 'Data Studio'} (/${s.path || 'home'}/ · ${files.length} files)</span>
@@ -53,8 +53,8 @@ export async function renderUltraView(stage) {
       </div>
 
       <div class="m4-foot">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+          <div style="display:flex;gap:0.375rem;flex-wrap:wrap;">
             ${showBboxChip ? `
               <button class="hds-tag hds-tag-yellow" id="m4-dismiss-bbox" type="button" style="cursor:pointer;">
                 × Raptor BBox: CA / Norfolk
@@ -74,9 +74,9 @@ export async function renderUltraView(stage) {
           <button class="hds-btn hds-btn-primary hds-btn-icon" id="m4-send" type="button" aria-label="Send">${iconSvg('send', 14)}</button>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <label class="hds-btn hds-btn-cyan-outline" style="width:28px;height:28px;padding:0;cursor:pointer;" title="Upload files to VFS">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label class="hds-btn hds-btn-cyan-outline" style="width:1.75rem;height:1.75rem;padding:0;cursor:pointer;" title="Upload files to VFS">
               ${iconSvg('plus', 14)}
               <input type="file" id="m4-upload" multiple hidden />
             </label>
@@ -84,7 +84,7 @@ export async function renderUltraView(stage) {
               Mode: ${confirmWrites ? 'Confirm Writes' : 'Read-Only'}
             </button>
           </div>
-          <span class="mono" style="font-size:11.5px;color:#fff200;">${files.length} files · ${formatBytes(listing.totalSizeBytes)}</span>
+          <span class="mono" style="font-size:0.7188rem;color:#fff200;">${files.length} files · ${formatBytes(listing.totalSizeBytes)}</span>
         </div>
       </div>
     </div>
@@ -93,37 +93,37 @@ export async function renderUltraView(stage) {
   function renderMessage(m, idx) {
     if (m.role === 'user') {
       return `
-        <div style="background:#181a1b;border:1px solid #0094d9;border-radius:8px;padding:8px 12px;">
-          <div class="mono" style="font-size:11px;font-weight:700;color:#0094d9;margin-bottom:4px;">OPERATOR</div>
-          <div style="font-size:12px;color:#f5fcff;">${m.text}</div>
+        <div style="background:#181a1b;border:1px solid #0094d9;border-radius:0.5rem;padding:0.5rem 0.75rem;">
+          <div class="mono" style="font-size:0.6875rem;font-weight:700;color:#0094d9;margin-bottom:0.25rem;">OPERATOR</div>
+          <div style="font-size:0.75rem;color:#f5fcff;">${m.text}</div>
         </div>
       `;
     }
     const attachCount = m.plan?.operations?.filter((o) => o.selected !== false).length || m.matched?.length || 2;
     return `
-      <div style="background:#181a1b;border:1px solid #4f5152;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span class="mono" style="font-size:11.5px;font-weight:700;color:#fff200;">MAPPY · ${m.matched?.length || 2} MATCHED LAYERS + STAGING PLAN</span>
+      <div style="background:#181a1b;border:1px solid #4f5152;border-radius:0.5rem;padding:0.625rem 0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <span class="mono" style="font-size:0.7188rem;font-weight:700;color:#fff200;">MAPPY · ${m.matched?.length || 2} MATCHED LAYERS + STAGING PLAN</span>
           ${m.model ? `<span class="hds-tag hds-tag-blue">${m.model}</span>` : ''}
         </div>
-        <div style="font-size:12px;color:#b8bec2;">${m.text}</div>
+        <div style="font-size:0.75rem;color:#b8bec2;">${m.text}</div>
         ${m.matched?.length && activeSubTab === 'cards' ? `
           <div class="m4-card-grid">
             ${m.matched.map((f) => `
               <div class="m4-file-card" data-m4-preview="${f.path}">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                   <span class="hds-tag hds-tag-yellow mono">${(f.extension || 'file').toUpperCase()}</span>
-                  <span class="mono" style="font-size:10.5px;color:#b8bec2;">${formatBytes(f.sizeBytes)}</span>
+                  <span class="mono" style="font-size:0.6563rem;color:#b8bec2;">${formatBytes(f.sizeBytes)}</span>
                 </div>
-                <strong class="mono" style="font-size:11.5px;color:#f5fcff;word-break:break-all;">${f.name}</strong>
+                <strong class="mono" style="font-size:0.7188rem;color:#f5fcff;word-break:break-all;">${f.name}</strong>
               </div>
             `).join('')}
           </div>
         ` : ''}
         ${m.plan && activeSubTab === 'plan' ? `
-          <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;flex-direction:column;gap:0.375rem;">
             ${m.plan.operations.map((o, oi) => `
-              <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:#222629;border:1px solid #4f5152;border-radius:6px;font-size:11px;">
+              <label style="display:flex;align-items:center;gap:0.5rem;padding:0.375rem 0.5rem;background:#222629;border:1px solid #4f5152;border-radius:0.375rem;font-size:0.6875rem;">
                 <input type="checkbox" data-m4-op="${idx}:${oi}" ${o.selected !== false ? 'checked' : ''} />
                 <span class="mono" style="color:#f5fcff;">${o.action.toUpperCase()} ${o.sourcePath}</span>
               </label>
@@ -131,8 +131,8 @@ export async function renderUltraView(stage) {
           </div>
         ` : ''}
         ${m.plan ? `
-          <div style="background:#222629;border:1px solid #4f5152;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span class="mono" style="font-size:11.5px;color:#fff200;">POST /api/raptor/attach</span>
+          <div style="background:#222629;border:1px solid #4f5152;border-radius:0.5rem;padding:0.5rem 0.625rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <span class="mono" style="font-size:0.7188rem;color:#fff200;">POST /api/raptor/attach</span>
             ${!m.done ? `<button class="hds-btn hds-btn-primary hds-btn-sm" data-m4-exec="${idx}" type="button">Approve &amp; Attach [${attachCount}]</button>` : `<span class="hds-tag hds-tag-green">Attached</span>`}
           </div>
         ` : ''}

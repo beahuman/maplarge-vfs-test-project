@@ -31,20 +31,20 @@ export async function renderTacticalView(stage) {
     <div class="tactical-field">
       <div class="tactical-banner">
         <strong class="mono" style="color:#fff200;">CONCEPT ULTRA B · TACTICAL INTENT FIELD (POST-FOLDER / POST-TABLE / POST-CHAT)</strong>
-        <div style="display:flex;align-items:center;gap:12px;">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
           <span class="mono" style="color:#22c55e;">?intent=${encodeURIComponent(s.intent)} · ${files.length} files</span>
           <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="tac-back-chat" type="button">Back to Mappy Chat</button>
         </div>
       </div>
 
       <!-- 3 Concentric Tactical Orbit Rings -->
-      <div class="tactical-ring" style="width:700px;height:700px;border:1.5px dashed #4f5152;">
+      <div class="tactical-ring" style="width:43.75rem;height:43.75rem;border:1.5px dashed #4f5152;">
         <span class="tactical-ring-lbl" style="color:#696c6e;">ARCHIVE HORIZON</span>
       </div>
-      <div class="tactical-ring" style="width:470px;height:470px;border:1.5px dashed #939698;">
+      <div class="tactical-ring" style="width:29.375rem;height:29.375rem;border:1.5px dashed #939698;">
         <span class="tactical-ring-lbl" style="color:#696c6e;">SUPPORTING CONTEXT</span>
       </div>
-      <div class="tactical-ring" style="width:240px;height:240px;border:1.5px dashed #7dc8ec;">
+      <div class="tactical-ring" style="width:15rem;height:15rem;border:1.5px dashed #7dc8ec;">
         <span class="tactical-ring-lbl" style="color:#7dc8ec;">HIGH MISSION RELEVANCE</span>
       </div>
 
@@ -59,9 +59,9 @@ export async function renderTacticalView(stage) {
 
       <!-- Left: Lineage X-Ray Lens -->
       <aside class="tactical-lens-left">
-        <div class="mono" style="font-size:12px;font-weight:700;color:#7dc8ec;margin-bottom:8px;">LINEAGE X-RAY LENS</div>
-        <p style="margin:0 0 10px;font-size:11.5px;color:#b8bec2;">Exposes live DataStream edges &amp; provenance for active mission focus:</p>
-        <div class="mono" style="font-size:11px;color:#f5fcff;line-height:1.65;">
+        <div class="mono" style="font-size:0.75rem;font-weight:700;color:#7dc8ec;margin-bottom:0.5rem;">LINEAGE X-RAY LENS</div>
+        <p style="margin:0 0 0.625rem;font-size:0.7188rem;color:#b8bec2;">Exposes live DataStream edges &amp; provenance for active mission focus:</p>
+        <div class="mono" style="font-size:0.6875rem;color:#f5fcff;line-height:1.65;">
           parcel_loss_scores_915k.csv →<br/>
           ${focusFile?.name || 'ca_wildfire_risk_2026_q4.parquet'} →<br/>
           fire_perimeter_v4.geojson
@@ -70,15 +70,15 @@ export async function renderTacticalView(stage) {
 
       <!-- Center: Editable Mission Intent Core -->
       <div class="tactical-core">
-        <div class="mono" style="font-size:10.5px;font-weight:700;color:#fff200;margin-bottom:2px;">MISSION INTENT CORE</div>
+        <div class="mono" style="font-size:0.6563rem;font-weight:700;color:#fff200;margin-bottom:0.125rem;">MISSION INTENT CORE</div>
         <input class="tactical-core-input" id="tac-intent-input" value="${s.intent.replace(/"/g, '&quot;')}" aria-label="Mission Intent Core" />
       </div>
 
       <!-- Right: Radial Action Lens (All 6 Actions from 30:319) -->
       <aside class="tactical-lens-right">
-        <div class="mono" style="font-size:12px;font-weight:700;color:#fff200;margin-bottom:8px;">RADIAL ACTION LENS</div>
-        <p style="margin:0 0 10px;font-size:11.5px;color:#b8bec2;">Zero-chrome 1-gesture ops on <span class="mono" style="color:#f5fcff;">${focusFile?.name || 'dataset'}</span>:</p>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <div class="mono" style="font-size:0.75rem;font-weight:700;color:#fff200;margin-bottom:0.5rem;">RADIAL ACTION LENS</div>
+        <p style="margin:0 0 0.625rem;font-size:0.7188rem;color:#b8bec2;">Zero-chrome 1-gesture ops on <span class="mono" style="color:#f5fcff;">${focusFile?.name || 'dataset'}</span>:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.375rem;">
           ${focusFile ? `<a class="hds-btn hds-btn-outline hds-btn-sm" href="${api.downloadUrl(focusFile.path)}" download>[Download]</a>` : ''}
           <label class="hds-btn hds-btn-outline hds-btn-sm" style="cursor:pointer;">
             [Upload Here]
@@ -98,7 +98,7 @@ export async function renderTacticalView(stage) {
           <strong style="color:#f5fcff;">@Ingest-Curator</strong> · <strong style="color:#f5fcff;">@Geo-Indexer</strong> · <strong style="color:#fff200;">@Dedupe-Agent</strong>
           ${frozen ? '· Field frozen for snapshot inspection' : 'proposes staging 2 active layers'}
         </span>
-        <div style="display:flex;gap:8px;flex-shrink:0;">
+        <div style="display:flex;gap:0.5rem;flex-shrink:0;">
           <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-approve" type="button">Approve</button>
           <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="tac-freeze" type="button">${frozen ? 'Unfreeze' : 'Freeze'}</button>
         </div>

@@ -149,28 +149,53 @@
   --viz-orange: #f97316;
   --viz-magenta: #db2777;
 
-  /* Default Shape: Semi-rounded (HDS 06 Shape) */
-  --radius-none: 0px;
-  --radius-2xs: 2px;
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 24px;
-  --radius-full: 999px;
+  /* Typography Scale (1rem = 16px, matching HDS 05 Typography) */
+  --font-size-2xs: 0.625rem;  /* 10px */
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.25rem;    /* 20px */
 
-  --shape-button: 6px;
-  --shape-button-pill: 48px;
-  --shape-input: 8px;
-  --shape-badge: 4px;
-  --shape-chip: 8px;
-  --shape-checkbox: 4px;
-  --shape-card: 8px;
-  --shape-modal: 12px;
-  --shape-popover: 8px;
-  --shape-tooltip: 6px;
-  --shape-image: 8px;
+  --line-height-xs: 0.75rem;    /* 12px */
+  --line-height-sm: 0.875rem;   /* 14px */
+  --line-height-md: 1rem;       /* 16px */
+  --line-height-base: 1.25rem;  /* 20px */
+  --line-height-lg: 1.5rem;     /* 24px */
+
+  /* Spacing Scale (1rem = 16px, matching HDS --hds-space-*) */
+  --space-none: 0;
+  --space-3xs: 0.125rem;  /* 2px */
+  --space-2xs: 0.25rem;   /* 4px */
+  --space-xs: 0.5rem;     /* 8px */
+  --space-sm: 0.75rem;    /* 12px */
+  --space-md: 1rem;       /* 16px */
+  --space-lg: 1.25rem;    /* 20px */
+  --space-xl: 1.5rem;     /* 24px */
+  --space-2xl: 2rem;      /* 32px */
+  --space-4xl: 3rem;      /* 48px */
+
+  /* Default Shape: Semi-rounded (HDS 06 Shape in rem) */
+  --radius-none: 0;
+  --radius-2xs: 0.125rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 62.4375rem;
+
+  --shape-button: 0.375rem;
+  --shape-button-pill: 3rem;
+  --shape-input: 0.5rem;
+  --shape-badge: 0.25rem;
+  --shape-chip: 0.5rem;
+  --shape-checkbox: 0.25rem;
+  --shape-card: 0.5rem;
+  --shape-modal: 0.75rem;
+  --shape-popover: 0.5rem;
+  --shape-tooltip: 0.375rem;
+  --shape-image: 0.5rem;
 }
 
 [data-theme="light"] {
@@ -225,29 +250,29 @@
 }
 
 [data-shape="rounded"] {
-  --shape-button: 999px;
-  --shape-button-pill: 999px;
-  --shape-input: 16px;
-  --shape-badge: 999px;
-  --shape-chip: 999px;
-  --shape-checkbox: 6px;
-  --shape-card: 24px;
-  --shape-modal: 24px;
-  --shape-popover: 16px;
-  --shape-tooltip: 12px;
-  --shape-image: 20px;
+  --shape-button: 62.4375rem;
+  --shape-button-pill: 62.4375rem;
+  --shape-input: 1rem;
+  --shape-badge: 62.4375rem;
+  --shape-chip: 62.4375rem;
+  --shape-checkbox: 0.375rem;
+  --shape-card: 1.5rem;
+  --shape-modal: 1.5rem;
+  --shape-popover: 1rem;
+  --shape-tooltip: 0.75rem;
+  --shape-image: 1.25rem;
 }
 
 [data-shape="sharp"] {
-  --shape-button: 0px;
-  --shape-button-pill: 0px;
-  --shape-input: 0px;
-  --shape-badge: 0px;
-  --shape-chip: 0px;
-  --shape-checkbox: 0px;
-  --shape-card: 0px;
-  --shape-modal: 0px;
-  --shape-popover: 0px;
-  --shape-tooltip: 0px;
-  --shape-image: 0px;
+  --shape-button: 0;
+  --shape-button-pill: 0;
+  --shape-input: 0;
+  --shape-badge: 0;
+  --shape-chip: 0;
+  --shape-checkbox: 0;
+  --shape-card: 0;
+  --shape-modal: 0;
+  --shape-popover: 0;
+  --shape-tooltip: 0;
+  --shape-image: 0;
 }

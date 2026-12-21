@@ -71,7 +71,7 @@ export async function renderDialogView(stage) {
         </button>
       `).join('')}
 
-      <div class="m1-sec-lbl" style="margin-top:8px;">MOUNTED BUCKETS</div>
+      <div class="m1-sec-lbl" style="margin-top:0.5rem;">MOUNTED BUCKETS</div>
       ${BUCKETS.map((b) => `
         <button class="m1-nav-btn bucket ${s.path === b.path ? 'active' : ''}" data-m1-path="${b.path}" type="button">
           <span class="m1-nav-ic">${iconSvg('folder', 14)}</span>
@@ -90,7 +90,7 @@ export async function renderDialogView(stage) {
         <div class="m1-body">
           ${sidebarHtml}
           <section class="m1-ops-pane">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.625rem;">
               <div class="m1-stepper">
                 <span class="m1-step-pill ${opsStep === 1 ? 'active' : 'done'}">1. Enter Prompt</span>
                 <span class="m1-step-pill ${opsStep === 2 ? 'active' : opsStep === 3 ? 'done' : ''}">2. Review &amp; Edit Diff Plan</span>
@@ -100,25 +100,25 @@ export async function renderDialogView(stage) {
             </div>
 
             ${opsStep === 1 ? `
-              <div style="display:flex;flex-direction:column;gap:10px;">
-                <label style="font-size:12px;color:#b8bec2;">Describe the batch file operation across <span class="mono" style="color:#fff200;">/${s.path || 'home'}/</span></label>
-                <textarea class="hds-input" id="m1-ops-prompt" rows="3" style="height:auto;padding:10px 12px;" placeholder="e.g. Move all 2025 CSVs and temporary notebooks into /archive/2025/">${lastPrompt.replace(/</g, '&lt;')}</textarea>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;flex-direction:column;gap:0.625rem;">
+                <label style="font-size:0.75rem;color:#b8bec2;">Describe the batch file operation across <span class="mono" style="color:#fff200;">/${s.path || 'home'}/</span></label>
+                <textarea class="hds-input" id="m1-ops-prompt" rows="3" style="height:auto;padding:0.625rem 0.75rem;" placeholder="e.g. Move all 2025 CSVs and temporary notebooks into /archive/2025/">${lastPrompt.replace(/</g, '&lt;')}</textarea>
+                <div style="display:flex;gap:0.375rem;flex-wrap:wrap;">
                   <button class="hds-btn hds-btn-outline hds-btn-sm" data-ops-preset="Move all 2025 CSVs and temporary notebooks into /archive/2025/" type="button">Archive CSVs &amp; Notebooks</button>
                   <button class="hds-btn hds-btn-outline hds-btn-sm" data-ops-preset="Copy all geojson files to uploads" type="button">Copy GeoJSON to /uploads</button>
                   <button class="hds-btn hds-btn-outline hds-btn-sm" data-ops-preset="Stage california wildfire files to Raptor" type="button">Stage CA Wildfire Layers</button>
                 </div>
-                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
                   <button class="hds-btn hds-btn-cyan-outline" id="m1-ops-cancel" type="button">Cancel</button>
                   <button class="hds-btn hds-btn-primary" id="m1-ops-gen" type="button">${iconSvg('sparkle', 14)} Generate Diff Plan</button>
                 </div>
               </div>
             ` : opsStep === 2 ? `
               <div class="m1-ops-prompt-bar">
-                <div style="min-width:0;font-size:12px;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <div style="min-width:0;font-size:0.75rem;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                   <span class="mono" style="color:#fff200;">Prompt:</span> "${activePlan?.prompt || lastPrompt}"
                 </div>
-                <div style="display:flex;gap:8px;flex-shrink:0;">
+                <div style="display:flex;gap:0.5rem;flex-shrink:0;">
                   <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="m1-ops-modify" type="button">Modify Prompt</button>
                   <button class="hds-btn hds-btn-danger-outline hds-btn-sm" id="m1-ops-cancel" type="button">Cancel Plan</button>
                 </div>
@@ -126,19 +126,19 @@ export async function renderDialogView(stage) {
 
               <div class="m1-row-list">
                 ${totalOps === 0 ? `
-                  <div style="padding:28px;text-align:center;color:#939698;border:1px dashed #4f5152;border-radius:6px;">
+                  <div style="padding:1.75rem;text-align:center;color:#939698;border:1px dashed #4f5152;border-radius:0.375rem;">
                     No matching files found for that prompt. Click <strong>Modify Prompt</strong> to refine.
                   </div>
                 ` : activePlan.operations.map((o, i) => `
                   <div class="m1-ops-diff-row">
-                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;gap:0.625rem;min-width:0;flex:1;">
                       <button class="m1-cb-btn ${o.selected ? 'checked' : ''}" data-op-idx="${i}" type="button" aria-label="Toggle operation">
                         ${o.selected ? iconSvg('check', 13) : ''}
                       </button>
                       <span style="color:#7dc8ec;display:inline-flex;">${iconSvg('file', 14)}</span>
-                      <span class="mono" style="font-size:12px;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.sourcePath}</span>
+                      <span class="mono" style="font-size:0.75rem;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.sourcePath}</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
                       ${o.selected ? `
                         <span class="hds-tag hds-tag-green mono">${o.action.toUpperCase()} → ${o.targetPath || 'confirm'}</span>
                       ` : `
@@ -152,9 +152,9 @@ export async function renderDialogView(stage) {
                 `).join('')}
               </div>
             ` : `
-              <div style="padding:24px;background:#181a1b;border:1px solid #22c55e;border-radius:8px;display:flex;flex-direction:column;gap:10px;">
-                <strong style="color:#86efac;font-size:14px;">Execution &amp; Audit Complete</strong>
-                <p style="margin:0;color:#b8bec2;font-size:12.5px;">Successfully executed ${lastExecutedCount} deterministic VFS operation(s). Audit log recorded.</p>
+              <div style="padding:1.5rem;background:#181a1b;border:1px solid #22c55e;border-radius:0.5rem;display:flex;flex-direction:column;gap:0.625rem;">
+                <strong style="color:#86efac;font-size:0.875rem;">Execution &amp; Audit Complete</strong>
+                <p style="margin:0;color:#b8bec2;font-size:0.7813rem;">Successfully executed ${lastExecutedCount} deterministic VFS operation(s). Audit log recorded.</p>
                 <div>
                   <button class="hds-btn hds-btn-primary" id="m1-ops-done" type="button">Return to File Browser</button>
                 </div>
@@ -165,8 +165,8 @@ export async function renderDialogView(stage) {
 
         ${opsStep === 2 ? `
           <footer class="m1-ops-footer">
-            <span style="font-size:12px;color:#b8bec2;">${approvedCount} of ${totalOps} operations approved · Deterministic diff-checked execution</span>
-            <div style="display:flex;gap:10px;">
+            <span style="font-size:0.75rem;color:#b8bec2;">${approvedCount} of ${totalOps} operations approved · Deterministic diff-checked execution</span>
+            <div style="display:flex;gap:0.625rem;">
               <button class="hds-btn hds-btn-cyan-outline" id="m1-ops-cancel-foot" type="button">Cancel</button>
               <button class="hds-btn hds-btn-primary" id="m1-ops-exec" ${approvedCount === 0 ? 'disabled' : ''} type="button">${iconSvg('play', 13)} Execute Approved Ops</button>
             </div>
@@ -234,7 +234,7 @@ export async function renderDialogView(stage) {
         <section class="m1-main">
           <div class="m1-topbar">
             <div class="m1-search-wrap">
-              <span style="position:absolute;left:11px;color:#b8bec2;pointer-events:none;display:inline-flex;">${iconSvg('search', 15)}</span>
+              <span style="position:absolute;left:0.6875rem;color:#b8bec2;pointer-events:none;display:inline-flex;">${iconSvg('search', 15)}</span>
               <input class="m1-search-input" id="m1-search" placeholder="Search files, schemas, notebooks..." value="${s.q.replace(/"/g, '&quot;')}" />
             </div>
             <label class="hds-btn hds-btn-cyan-outline hds-btn-lg" style="cursor:pointer;">
@@ -248,7 +248,7 @@ export async function renderDialogView(stage) {
           ${selectedItems.length ? `
             <div class="m1-sel-bar">
               <span><strong>${selectedItems.length}</strong> selected (${formatBytes(selectedItems.reduce((a, b) => a + b.sizeBytes, 0))})</span>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:0.375rem;">
                 <button class="hds-btn hds-btn-primary hds-btn-sm" id="m1-attach" type="button">Attach to Raptor View</button>
                 <button class="hds-btn hds-btn-outline hds-btn-sm" id="m1-move" type="button">Move</button>
                 <button class="hds-btn hds-btn-outline hds-btn-sm" id="m1-copy" type="button">Copy</button>
@@ -260,7 +260,7 @@ export async function renderDialogView(stage) {
 
           <div class="m1-row-list">
             ${items.length === 0 ? `
-              <div style="text-align:center;padding:42px;color:#939698;border:1px dashed #2a2e32;border-radius:6px;">Empty directory or no search matches.</div>
+              <div style="text-align:center;padding:2.625rem;color:#939698;border:1px dashed #2a2e32;border-radius:0.375rem;">Empty directory or no search matches.</div>
             ` : items.map((it) => `
               <div class="m1-row ${selSet.has(it.path) ? 'selected' : ''}">
                 <button class="m1-cb-btn ${selSet.has(it.path) ? 'checked' : ''}" data-path="${it.path}" type="button" aria-label="Select ${it.name}">

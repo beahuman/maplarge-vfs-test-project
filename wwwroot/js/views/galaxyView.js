@@ -62,13 +62,13 @@ export async function renderGalaxyView(stage) {
       <canvas class="m3-minimap ${showMinimap ? '' : 'hidden'}" id="m3-minimap"></canvas>
 
       <div class="m3-physics-pop ${showPhysics ? '' : 'hidden'}" id="m3-physics-pop">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;">
           <strong class="mono" style="color:#fff200;">PHYSICS &amp; CLUSTER FILTERS</strong>
           <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" id="m3-phys-close" type="button">${iconSvg('x', 13)}</button>
         </div>
-        <label style="font-size:11px;color:#b8bec2;">Node Spread (${spreadScale.toFixed(1)}x)</label>
+        <label style="font-size:0.6875rem;color:#b8bec2;">Node Spread (${spreadScale.toFixed(1)}x)</label>
         <input type="range" id="m3-spread" min="0.7" max="1.6" step="0.1" value="${spreadScale}" style="accent-color:#0094d9;" />
-        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.25rem;">
           <button class="hds-btn hds-btn-sm ${activeCluster === 'all' ? 'hds-btn-primary' : 'hds-btn-outline'}" data-m3-cluster="all" type="button">All</button>
           ${clusters.map((c) => `<button class="hds-btn hds-btn-sm ${activeCluster === c ? 'hds-btn-primary' : 'hds-btn-outline'}" data-m3-cluster="${c}" type="button">${c}</button>`).join('')}
         </div>
@@ -97,19 +97,19 @@ export async function renderGalaxyView(stage) {
     })).filter((x) => x.node);
 
     left.innerHTML = `
-      <div class="mono" style="font-size:12px;color:#fff200;">RELATIONAL CONNECTIONS (${neighbors.length})</div>
+      <div class="mono" style="font-size:0.75rem;color:#fff200;">RELATIONAL CONNECTIONS (${neighbors.length})</div>
       ${neighbors.slice(0, 6).map((c) => {
         const folderPart = (c.node.path || 'home').split('/')[0] || 'home';
         const stem = c.node.label.replace(/\.[^.]+$/, '');
         return `
           <div class="m3-conn-card">
-            <div class="mono" style="font-size:11.5px;color:#0094d9;">2026-12-18 · ${c.node.kind === 'folder' ? 'DIR' : formatBytes(c.node.sizeBytes)} · ${c.rel}</div>
-            <strong class="mono" style="font-size:13.5px;color:#f5fcff;word-break:break-word;">/${folderPart} &gt; ${stem}</strong>
-            <div style="font-size:11px;color:#b8bec2;">Semantic edge linking ${selectedNode.label} with ${c.node.label} inside cluster ${c.node.cluster}.</div>
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <div class="mono" style="font-size:0.7188rem;color:#0094d9;">2026-12-18 · ${c.node.kind === 'folder' ? 'DIR' : formatBytes(c.node.sizeBytes)} · ${c.rel}</div>
+            <strong class="mono" style="font-size:0.8438rem;color:#f5fcff;word-break:break-word;">/${folderPart} &gt; ${stem}</strong>
+            <div style="font-size:0.6875rem;color:#b8bec2;">Semantic edge linking ${selectedNode.label} with ${c.node.label} inside cluster ${c.node.cluster}.</div>
+            <div style="display:flex;gap:0.25rem;flex-wrap:wrap;">
               ${(c.node.tags || []).slice(0, 3).map((t, ti) => `<span class="hds-tag ${ti === 0 ? 'hds-tag-yellow' : ''}">${t}</span>`).join('')}
             </div>
-            <div style="display:flex;gap:8px;margin-top:2px;">
+            <div style="display:flex;gap:0.5rem;margin-top:0.125rem;">
               <button class="hds-btn hds-btn-outline hds-btn-sm" data-m3-focus="${c.node.id}" style="flex:1;" type="button">Inspect Node</button>
               <button class="hds-btn hds-btn-outline hds-btn-sm" data-m3-trace="${c.node.id}" data-m3-path="${c.node.path}" style="flex:1;${tracedNodeId === c.node.id ? 'border-color:#fff200;color:#fff200;' : ''}" type="button">Trace Lineage</button>
             </div>
@@ -119,10 +119,10 @@ export async function renderGalaxyView(stage) {
     `;
 
     right.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div class="mono" style="font-size:12px;color:#fff200;">SEMANTIC INSPECTOR</div>
-        <strong class="mono" style="font-size:15.5px;color:#f5fcff;word-break:break-word;">${selectedNode.label}</strong>
-        <div class="mono" style="font-size:12px;color:#b8bec2;line-height:1.55;word-break:break-all;">
+      <div style="display:flex;flex-direction:column;gap:0.625rem;">
+        <div class="mono" style="font-size:0.75rem;color:#fff200;">SEMANTIC INSPECTOR</div>
+        <strong class="mono" style="font-size:0.9688rem;color:#f5fcff;word-break:break-word;">${selectedNode.label}</strong>
+        <div class="mono" style="font-size:0.75rem;color:#b8bec2;line-height:1.55;word-break:break-all;">
           Path: /${selectedNode.path}<br/>
           Size: ${formatBytes(selectedNode.sizeBytes)} · Modified: 2026-12-18<br/>
           CRS: EPSG:4326 · Hub Score: ${selectedNode.hubScore}
@@ -134,7 +134,7 @@ export async function renderGalaxyView(stage) {
         ` : ''}
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;flex-direction:column;gap:0.625rem;">
         ${selectedNode.kind === 'file' ? `
           <a class="hds-btn hds-btn-primary" href="${api.downloadUrl(selectedNode.path)}" download>${iconSvg('download', 14)} Download File</a>
           <button class="hds-btn hds-btn-outline" id="m3-mount" type="button">Mount in GPU Notebook</button>

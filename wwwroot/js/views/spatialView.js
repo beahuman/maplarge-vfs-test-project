@@ -49,21 +49,21 @@ export async function renderSpatialView(stage) {
       ` : ''}
 
       <aside class="m2-right-panel">
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="font-family:var(--font-family-code);font-size:12px;color:#fff200;">
+        <div style="display:flex;flex-direction:column;gap:0.625rem;">
+          <div style="font-family:var(--font-family-code);font-size:0.75rem;color:#fff200;">
             FILES IN DRAWN BBOX (${selectedSpatial.size} SELECTED)
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;">
+          <div style="display:flex;flex-direction:column;gap:0.5rem;max-height:13.75rem;overflow-y:auto;">
             ${files.length === 0 ? `
-              <div class="m2-file-card" style="color:#939698;font-size:12px;">No datasets match current BBox &amp; window. Click Clear or drag a new BBox.</div>
+              <div class="m2-file-card" style="color:#939698;font-size:0.75rem;">No datasets match current BBox &amp; window. Click Clear or drag a new BBox.</div>
             ` : files.slice(0, 6).map((f) => `
               <div class="m2-file-card ${selectedSpatial.has(f.path) ? 'selected' : ''}" data-m2-card="${f.path}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <strong class="mono" style="font-size:12px;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</strong>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.375rem;">
+                  <strong class="mono" style="font-size:0.75rem;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</strong>
                   <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" data-m2-del="${f.path}" title="Delete" type="button" style="color:#b8bec2;">${iconSvg('trash', 13)}</button>
                 </div>
-                <div class="mono" style="font-size:11px;color:#b8bec2;">${formatKindLabel(f.extension)} · ${formatBytes(f.sizeBytes)} · EPSG:4326</div>
+                <div class="mono" style="font-size:0.6875rem;color:#b8bec2;">${formatKindLabel(f.extension)} · ${formatBytes(f.sizeBytes)} · EPSG:4326</div>
               </div>
             `).join('')}
           </div>
@@ -71,21 +71,21 @@ export async function renderSpatialView(stage) {
           <!-- Always-Expanded Temporal Ingest Module (194:650) -->
           <div class="m2-temporal-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong class="mono" style="font-size:12px;color:#fff200;">TEMPORAL INGEST</strong>
-              <span class="mono" style="font-size:11px;color:#939698;">Last ${daysBack}d</span>
-              <span class="mono" style="font-size:11px;color:#f5fcff;">${files.length} files</span>
+              <strong class="mono" style="font-size:0.75rem;color:#fff200;">TEMPORAL INGEST</strong>
+              <span class="mono" style="font-size:0.6875rem;color:#939698;">Last ${daysBack}d</span>
+              <span class="mono" style="font-size:0.6875rem;color:#f5fcff;">${files.length} files</span>
             </div>
 
-            <div style="display:flex;gap:6px;align-items:center;">
-              <select class="hds-select" id="m2-preset" style="height:28px;font-size:11px;background:#101315;border-color:#4f5152;padding:0 8px;">
+            <div style="display:flex;gap:0.375rem;align-items:center;">
+              <select class="hds-select" id="m2-preset" style="height:1.75rem;font-size:0.6875rem;background:#101315;border-color:#4f5152;padding:0 0.5rem;">
                 <option value="30" ${daysBack === 30 ? 'selected' : ''}>Preset 30d</option>
                 <option value="7" ${daysBack === 7 ? 'selected' : ''}>Last 7 Days</option>
                 <option value="2" ${daysBack === 2 ? 'selected' : ''}>Last 48 Hours</option>
               </select>
-              <span class="mono" style="flex:1;height:28px;background:#101315;border:1px solid #4f5152;border-radius:6px;padding:0 8px;font-size:10.5px;color:#f5fcff;display:inline-flex;align-items:center;justify-content:center;gap:5px;">
+              <span class="mono" style="flex:1;height:1.75rem;background:#101315;border:1px solid #4f5152;border-radius:0.375rem;padding:0 0.5rem;font-size:0.6563rem;color:#f5fcff;display:inline-flex;align-items:center;justify-content:center;gap:0.3125rem;">
                 ${iconSvg('calendar', 12)} 12/15/26 - 12/21/26
               </span>
-              <button id="m2-reset-time" type="button" style="background:transparent;border:none;color:#f5fcff;font-size:11px;cursor:pointer;padding:0 4px;">Reset</button>
+              <button id="m2-reset-time" type="button" style="background:transparent;border:none;color:#f5fcff;font-size:0.6875rem;cursor:pointer;padding:0 0.25rem;">Reset</button>
             </div>
 
             <div class="m2-hist-wrap">
@@ -97,7 +97,7 @@ export async function renderSpatialView(stage) {
                   ${i === 11 ? '<div class="m2-hist-handle" title="End handle"></div>' : ''}
                 `).join('')}
               </div>
-              <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:#939698;">
+              <div style="display:flex;justify-content:space-between;margin-top:0.375rem;font-size:0.625rem;color:#939698;">
                 <span>Nov 1</span><span>Nov 15</span><span>Dec 1</span><span>Dec 18</span>
               </div>
             </div>

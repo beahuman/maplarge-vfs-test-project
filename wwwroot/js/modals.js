@@ -29,25 +29,25 @@ export function showOnboardingModal(onSelect) {
       <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-close-modal type="button">${iconSvg('x', 15)}</button>
     </div>
     <div class="modal-body">
-      <p style="margin:0;color:var(--content-secondary);font-size:13px;">
+      <p style="margin:0;color:var(--content-secondary);font-size:0.8125rem;">
         One Virtual File System across four cognitive workflows. You can switch modalities anytime in the header.
       </p>
       <div class="onboard-grid">
         <button class="onboard-opt" data-pick-mode="dialog" type="button">
-          <strong style="display:flex;align-items:center;gap:6px;">${iconSvg('table', 16)} Option 1 · Dialog Table + Bulk Ops</strong>
-          <span style="font-size:12px;color:var(--content-secondary)">High-density file table, tree, CRUD, and deterministic diff-checked AI staging.</span>
+          <strong style="display:flex;align-items:center;gap:0.375rem;">${iconSvg('table', 16)} Option 1 · Dialog Table + Bulk Ops</strong>
+          <span style="font-size:0.75rem;color:var(--content-secondary)">High-density file table, tree, CRUD, and deterministic diff-checked AI staging.</span>
         </button>
         <button class="onboard-opt" data-pick-mode="spatial" type="button">
-          <strong style="display:flex;align-items:center;gap:6px;">${iconSvg('mapPin', 16)} Option 2 · Geo-Temporal Explorer</strong>
-          <span style="font-size:12px;color:var(--content-secondary)">Draw a bounding box on the map and scrub ingest time to filter datasets.</span>
+          <strong style="display:flex;align-items:center;gap:0.375rem;">${iconSvg('mapPin', 16)} Option 2 · Geo-Temporal Explorer</strong>
+          <span style="font-size:0.75rem;color:var(--content-secondary)">Draw a bounding box on the map and scrub ingest time to filter datasets.</span>
         </button>
         <button class="onboard-opt" data-pick-mode="galaxy" type="button">
-          <strong style="display:flex;align-items:center;gap:6px;">${iconSvg('graph', 16)} Option 3 · Semantic File Galaxy</strong>
-          <span style="font-size:12px;color:var(--content-secondary)">Force-clustered knowledge graph revealing dataset, config, and SKILL.md links.</span>
+          <strong style="display:flex;align-items:center;gap:0.375rem;">${iconSvg('graph', 16)} Option 3 · Semantic File Galaxy</strong>
+          <span style="font-size:0.75rem;color:var(--content-secondary)">Force-clustered knowledge graph revealing dataset, config, and SKILL.md links.</span>
         </button>
         <button class="onboard-opt" data-pick-mode="ultra" type="button">
-          <strong style="display:flex;align-items:center;gap:6px;">${iconSvg('sparkle', 16)} Option 4 · Mappy Agentic Ultra</strong>
-          <span style="font-size:12px;color:var(--content-secondary)">Conversational agent chat + file cards with explicit execution approval.</span>
+          <strong style="display:flex;align-items:center;gap:0.375rem;">${iconSvg('sparkle', 16)} Option 4 · Mappy Agentic Ultra</strong>
+          <span style="font-size:0.75rem;color:var(--content-secondary)">Conversational agent chat + file cards with explicit execution approval.</span>
         </button>
       </div>
     </div>
@@ -71,9 +71,9 @@ export function showPromptModal({ title, label, initialValue = '', placeholder =
         <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-close-modal type="button">${iconSvg('x', 15)}</button>
       </div>
       <div class="modal-body">
-        <label style="font-size:12px;color:var(--content-secondary)">${label}</label>
+        <label style="font-size:0.75rem;color:var(--content-secondary)">${label}</label>
         <input class="hds-input" id="modal-prompt-input" value="${initialValue.replace(/"/g, '&quot;')}" placeholder="${placeholder}" />
-        <div id="modal-prompt-err" style="color:var(--status-danger-content);font-size:12px;display:none"></div>
+        <div id="modal-prompt-err" style="color:var(--status-danger-content);font-size:0.75rem;display:none"></div>
       </div>
       <div class="modal-foot">
         <button class="hds-btn hds-btn-outline" data-close-modal type="button">Cancel</button>
@@ -111,7 +111,7 @@ export function showDeleteConfirmModal(items) {
       </div>
       <div class="modal-body">
         <p style="margin:0">Delete <strong>${items.length}</strong> selected item(s) (${formatBytes(totalBytes)})?</p>
-        <div style="max-height:140px;overflow:auto;border:1px solid var(--border-subtle);border-radius:var(--shape-card);padding:8px;font-size:12px;" class="mono">
+        <div style="max-height:8.75rem;overflow:auto;border:1px solid var(--border-subtle);border-radius:var(--shape-card);padding:0.5rem;font-size:0.75rem;" class="mono">
           ${items.map((it) => `<div>${it.path}</div>`).join('')}
         </div>
       </div>
@@ -144,7 +144,7 @@ export async function showMoveCopyModal(actionLabel, count) {
         <select class="hds-select" id="modal-dest-select" style="width:100%">
           ${flat.map((f) => `<option value="${f.path}">${'— '.repeat(f.depth)}${f.name} (${f.path || '/'})</option>`).join('')}
         </select>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--content-secondary)">
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;color:var(--content-secondary)">
           <input type="checkbox" id="modal-dest-overwrite" />
           Overwrite if destination already has an item with the same name
         </label>
@@ -173,7 +173,7 @@ export async function showPreviewModal(filePath) {
         <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-close-modal type="button">${iconSvg('x', 15)}</button>
       </div>
       <div class="modal-body">
-        <div class="mono" style="font-size:11px;color:var(--content-tertiary)">${data.path}${data.truncated ? ' (truncated to 64 KB)' : ''}</div>
+        <div class="mono" style="font-size:0.6875rem;color:var(--content-tertiary)">${data.path}${data.truncated ? ' (truncated to 64 KB)' : ''}</div>
         <pre class="preview-pre">${data.content.replace(/</g, '&lt;')}</pre>
       </div>
       <div class="modal-foot">
