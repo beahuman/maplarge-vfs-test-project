@@ -1,0 +1,4 @@
+parcel_id,county,composite_risk,wildfire_score,earthquake_score,annual_loss_usd
+CA-RIV-00192,Riverside,34.2,68.4,33.8,4120
+CA-SBD-00411,San Bernardino,29.1,54.0,31.2,3180
+CA-SDG-00820,San Diego,26.7,48.5,29.4,2890

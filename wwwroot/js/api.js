@@ -70,5 +70,11 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ operations })
+    }),
+  chat: (prompt, host = 'raptor', currentPath = '', selectedPaths = []) =>
+    request('/api/files/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, host, currentPath, selectedPaths })
     })
 };

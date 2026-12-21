@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "CA_Fire_Perimeter_v4",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Jacinto Ridge Zone",
+        "risk": 78.4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -117.4,
+              33.65
+            ],
+            [
+              -116.65,
+              33.65
+            ],
+            [
+              -116.65,
+              33.95
+            ],
+            [
+              -117.4,
+              33.95
+            ],
+            [
+              -117.4,
+              33.65
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

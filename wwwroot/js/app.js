@@ -1,55 +1,50 @@
 import { store } from './state.js';
 import { api } from './api.js';
-import { iconSvg, hydrateIcons } from './icons.js';
+import { hydrateIcons } from './icons.js';
 import { renderHost } from './host.js';
-import { showOnboardingModal, showToast } from './modals.js';
+import { showToast } from './modals.js';
 import { renderDialogView } from './views/dialogView.js';
 import { renderSpatialView } from './views/spatialView.js';
 import { renderGalaxyView } from './views/galaxyView.js';
 import { renderUltraView } from './views/ultraView.js';
 
 const hostRoot = document.getElementById('host-root');
-const vfsBackdrop = document.getElementById('vfs-backdrop');
-const vfsShell = document.getElementById('vfs-shell');
+const popover = document.getElementById('vfs-launch-popover');
+const vfsLayer = document.getElementById('vfs-layer');
 const vfsStage = document.getElementById('vfs-stage');
 const dropzone = document.getElementById('vfs-dropzone');
-
-function openVfsWithOnboarding() {
-  if (!store.state.onboarded) {
-    showOnboardingModal((mode) => store.set({ vfsOpen: true, mode, onboarded: true }));
-  } else {
-    store.set({ vfsOpen: true });
-  }
-}
 
 async function renderApp() {
   const s = store.state;
   document.documentElement.setAttribute('data-theme', s.theme);
   document.documentElement.setAttribute('data-shape', s.shape);
 
-  renderHost(hostRoot, openVfsWithOnboarding);
-
-  const badge = document.getElementById('vfs-host-badge');
-  if (badge) badge.textContent = `Host: ${s.host === 'raptor' ? 'Raptor Geo' : 'Data Studio'}`;
-
-  const themeBtnLabel = document.getElementById('theme-label');
-  if (themeBtnLabel) themeBtnLabel.textContent = s.theme === 'dark' ? 'Light' : 'Dark';
-
-  const shapeSelect = document.getElementById('shape-select');
-  if (shapeSelect) shapeSelect.value = s.shape;
-
-  document.querySelectorAll('.vfs-tab').forEach((tab) => {
-    const active = tab.getAttribute('data-mode') === s.mode;
-    tab.classList.toggle('active', active);
-    tab.setAttribute('aria-selected', String(active));
+  renderHost(hostRoot, () => {
+    if (s.vfsOpen) {
+      store.set({ vfsOpen: false, popoverOpen: false });
+    } else {
+      store.set({ popoverOpen: !s.popoverOpen });
+    }
   });
 
+  popover.classList.toggle('hidden', !s.popoverOpen || s.vfsOpen);
+
   if (!s.vfsOpen) {
-    vfsBackdrop.classList.add('hidden');
+    vfsLayer.classList.add('hidden');
     return;
   }
 
-  vfsBackdrop.classList.remove('hidden');
+  vfsLayer.classList.remove('hidden');
+
+  document.getElementById('vfs-bar-path').textContent = `/${s.path || ''}`;
+  document.getElementById('vfs-deeplink-text').textContent = store.getDeepLinkQuery();
+  document.querySelectorAll('.vfs-bar-tab').forEach((t) => {
+    t.classList.toggle('active', t.getAttribute('data-mode') === s.mode);
+  });
+
+  const isUltra = s.mode === 'ultra';
+  document.getElementById('vfs-bar-upload-wrap').classList.toggle('hidden', isUltra);
+  document.getElementById('vfs-bar-intent-btn').classList.toggle('hidden', !isUltra);
 
   try {
     if (s.mode === 'dialog') await renderDialogView(vfsStage);
@@ -58,33 +53,50 @@ async function renderApp() {
     else if (s.mode === 'ultra') await renderUltraView(vfsStage);
   } catch (err) {
     vfsStage.innerHTML = `
-      <div style="margin:auto;padding:32px;text-align:center;max-width:420px;">
-        <h3 style="margin:0 0 8px;color:var(--status-danger-content);">Unable to load VFS view</h3>
-        <p style="margin:0 0 14px;color:var(--content-secondary);">${err.message}</p>
-        <button class="hds-btn hds-btn-primary" id="vfs-retry-btn" type="button">Retry</button>
+      <div style="background:#101315;border:1px solid #ef4444;border-radius:10px;padding:24px;color:#f5fcff;max-width:420px;text-align:center;">
+        <h3 style="margin:0 0 8px;">Unable to load VFS view</h3>
+        <p style="margin:0 0 12px;color:#b8bec2;">${err.message}</p>
+        <button class="hds-btn hds-btn-primary" id="vfs-retry" type="button">Retry</button>
       </div>
     `;
-    vfsStage.querySelector('#vfs-retry-btn')?.addEventListener('click', () => renderApp());
+    vfsStage.querySelector('#vfs-retry')?.addEventListener('click', () => renderApp());
   }
 }
 
-document.getElementById('vfs-brand-icon').innerHTML = iconSvg('layers', 18);
 hydrateIcons(document);
 
-document.querySelectorAll('.vfs-tab').forEach((tab) => {
-  tab.addEventListener('click', () => store.set({ mode: tab.getAttribute('data-mode'), onboarded: true }));
+document.getElementById('launch-pop-close').addEventListener('click', () => store.set({ popoverOpen: false }));
+document.querySelectorAll('[data-launch-mode]').forEach((b) => {
+  b.addEventListener('click', () => {
+    store.set({ vfsOpen: true, popoverOpen: false, mode: b.getAttribute('data-launch-mode'), ultraSubMode: 'chat' });
+  });
 });
 
-document.getElementById('theme-toggle').addEventListener('click', () => {
-  store.set({ theme: store.state.theme === 'dark' ? 'light' : 'dark' });
+document.querySelectorAll('.vfs-bar-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    store.set({ mode: tab.getAttribute('data-mode'), ultraSubMode: 'chat' });
+  });
 });
 
-document.getElementById('shape-select').addEventListener('change', (e) => {
-  store.set({ shape: e.target.value });
+document.getElementById('vfs-bar-deeplink').addEventListener('click', () => {
+  navigator.clipboard?.writeText(window.location.href);
+  showToast('Copied deep-link URL to clipboard', 'success');
+});
+
+document.getElementById('vfs-bar-upload').addEventListener('change', async (e) => {
+  if (!e.target.files?.length) return;
+  const res = await api.upload(store.state.path, e.target.files);
+  showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
+  renderApp();
+});
+
+document.getElementById('vfs-bar-intent-btn').addEventListener('click', () => {
+  const next = store.state.ultraSubMode === 'tactical' ? 'chat' : 'tactical';
+  store.set({ ultraSubMode: next });
 });
 
 document.getElementById('vfs-close-btn').addEventListener('click', () => {
-  store.set({ vfsOpen: false });
+  store.set({ vfsOpen: false, popoverOpen: false });
 });
 
 window.addEventListener('keydown', (e) => {
@@ -93,37 +105,34 @@ window.addEventListener('keydown', (e) => {
     if (!modalRoot.classList.contains('hidden')) {
       modalRoot.classList.add('hidden');
       modalRoot.innerHTML = '';
+    } else if (store.state.popoverOpen) {
+      store.set({ popoverOpen: false });
     } else if (store.state.vfsOpen) {
       store.set({ vfsOpen: false });
     }
   }
 });
 
-// Full-shell drag-and-drop file upload
 let dragCounter = 0;
-vfsShell.addEventListener('dragenter', (e) => {
-  if (!e.dataTransfer?.types?.includes('Files')) return;
+window.addEventListener('dragenter', (e) => {
+  if (!store.state.vfsOpen || !e.dataTransfer?.types?.includes('Files')) return;
   dragCounter++;
-  document.getElementById('dropzone-target-path').textContent = `Target: /${store.state.path}`;
+  document.getElementById('dropzone-target-path').textContent = `Target: /${store.state.path || 'home'}`;
   dropzone.classList.remove('hidden');
 });
-vfsShell.addEventListener('dragleave', () => {
+window.addEventListener('dragleave', () => {
   dragCounter = Math.max(0, dragCounter - 1);
   if (dragCounter === 0) dropzone.classList.add('hidden');
 });
-vfsShell.addEventListener('dragover', (e) => e.preventDefault());
-vfsShell.addEventListener('drop', async (e) => {
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', async (e) => {
   e.preventDefault();
   dragCounter = 0;
   dropzone.classList.add('hidden');
-  if (!e.dataTransfer?.files?.length) return;
-  try {
-    const res = await api.upload(store.state.path, e.dataTransfer.files);
-    showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
-    renderApp();
-  } catch (err) {
-    showToast(`Upload failed: ${err.message}`, 'error');
-  }
+  if (!store.state.vfsOpen || !e.dataTransfer?.files?.length) return;
+  const res = await api.upload(store.state.path, e.dataTransfer.files);
+  showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
+  renderApp();
 });
 
 store.subscribe(() => renderApp());

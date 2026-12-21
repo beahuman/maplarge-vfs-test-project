@@ -1,0 +1,8 @@
+{
+  "feed": "F3_California_Parcels",
+  "crs": "EPSG:4326",
+  "partitions": [
+    "county",
+    "h3_res7"
+  ]
+}

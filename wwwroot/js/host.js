@@ -1,103 +1,111 @@
 import { store } from './state.js';
-import { iconSvg, hydrateIcons } from './icons.js';
+import { iconSvg } from './icons.js';
 
-let mapPan = { x: 0, y: 0, zoom: 1 };
-let cursorLatLon = { lat: 36.85, lon: -76.29 };
+let mapCam = { x: 0, y: 0, zoom: 1 };
 
 export function attachToHost(file) {
   const layers = [...store.state.attachedLayers];
-  if (!layers.some((l) => l.name === file.name || l.name === file.path)) {
-    const palette = ['#fff200', '#0094d9', '#22c55e', '#866ae0', '#f97316'];
+  if (!layers.some((l) => l.name === file.name || l.path === file.path)) {
+    const palette = ['#0094d9', '#fff200', '#22c55e', '#866ae0', '#ef4444'];
     layers.unshift({
       id: `layer-${Date.now()}`,
       name: file.name,
       path: file.path,
       color: palette[layers.length % palette.length],
       visible: true,
-      bbox: file.bbox || [-76.5, 36.7, -76.1, 37.1]
+      bbox: file.bbox || [-117.5, 33.6, -116.5, 34.0]
     });
     store.set({ attachedLayers: layers });
   }
 }
 
-export function renderHost(container, onOpenVfs) {
+function gaugeSvg(val, max = 100) {
+  const pct = Math.max(0, Math.min(1, val / max));
+  const r = 34;
+  const circ = Math.PI * r;
+  const dash = circ * pct;
+  return `
+    <svg width="88" height="48" viewBox="0 0 88 48" aria-hidden="true">
+      <path d="M 10 44 A 34 34 0 0 1 78 44" fill="none" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+      <path d="M 10 44 A 34 34 0 0 1 78 44" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"/>
+      <text x="8" y="47" font-size="8" fill="#64748b">0</text>
+      <text x="72" y="47" font-size="8" fill="#64748b">100</text>
+    </svg>
+  `;
+}
+
+export function renderHost(container, onTogglePopover) {
   const s = store.state;
   const isRaptor = s.host === 'raptor';
 
   container.innerHTML = `
-    <header class="host-topbar">
-      <div class="host-topbar-left">
-        <div class="host-logo">
-          <span class="host-logo-dot"></span>
-          <span>${isRaptor ? 'MapLarge Raptor' : 'MapLarge Data Studio'}</span>
-        </div>
-        <div class="host-switcher" role="group" aria-label="Mock Host Switcher">
+    <header class="raptor-topbar">
+      <div class="raptor-brand">
+        <span style="color:#0d2b45;display:inline-flex;">${iconSvg('layers', 18)}</span>
+        <span>MAPLARGE</span>
+        <span class="raptor-tab-pill">California Insurance</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="host-switcher" role="group" aria-label="Host Switcher">
           <button class="host-switch-btn ${isRaptor ? 'active' : ''}" data-host="raptor" type="button">Raptor Geo</button>
           <button class="host-switch-btn ${!isRaptor ? 'active' : ''}" data-host="studio" type="button">Data Studio</button>
         </div>
-      </div>
-      <div class="host-topbar-right">
-        <span class="hds-tag hds-tag-accent">${s.attachedLayers.filter((l) => l.visible).length} Active Layer(s)</span>
-        <button class="hds-btn hds-btn-primary hds-btn-sm" id="host-launch-vfs-top" type="button">
-          ${iconSvg('layers', 14)}
-          <span>Open VFS</span>
-        </button>
+        <span class="hds-tag hds-tag-blue">${s.attachedLayers.filter((l) => l.visible).length} Active Layers</span>
       </div>
     </header>
-    <div class="host-body">
-      <aside class="host-left-rail" aria-label="Host Toolbar">
-        <button class="rail-btn vfs-launcher" id="host-launch-vfs" type="button" title="Launch MapLarge VFS">
-          ${iconSvg('layers', 18)}
+
+    <aside class="raptor-rail" aria-label="Raptor Left Toolbar">
+      <div class="rail-stack">
+        <button class="rail-ic-btn" title="Workspace Menu" type="button">${iconSvg('table', 16)}</button>
+        <button class="rail-ic-btn" title="Search" type="button">${iconSvg('search', 16)}</button>
+        <button class="rail-ic-btn" title="Add Layer" type="button">${iconSvg('plus', 16)}</button>
+        <button class="rail-ic-btn" title="Spatial Filter" type="button">${iconSvg('mapPin', 16)}</button>
+        <button class="rail-ic-btn" title="Semantic Graph" type="button">${iconSvg('graph', 16)}</button>
+      </div>
+      <div class="rail-stack">
+        <button class="rail-ic-btn vfs-trigger ${s.vfsOpen || s.popoverOpen ? 'open' : ''}" id="rail-vfs-trigger" type="button" title="Enter MapLarge VFS">
+          ${iconSvg('layers', 17)}
         </button>
-        <button class="rail-btn" id="host-zoom-reset" type="button" title="Reset Host View">
-          ${iconSvg('mapPin', 18)}
-        </button>
-        <button class="rail-btn" id="host-open-ultra" type="button" title="Launch Mappy Agent">
-          ${iconSvg('sparkle', 18)}
-        </button>
-      </aside>
-      <div class="host-viewport" id="host-viewport"></div>
-    </div>
+      </div>
+    </aside>
+
+    <main class="raptor-main">
+      <section class="raptor-kpi-strip" aria-label="California Insurance Risk KPIs">
+        <div class="kpi-card"><div class="kpi-title">Building Count</div><div class="kpi-big">915k</div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Composite Risk Score</div><div class="kpi-gauge">${gaugeSvg(26.7)}<span class="kpi-gauge-val">26.7</span></div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Wildfire Risk Score</div><div class="kpi-gauge">${gaugeSvg(18)}<span class="kpi-gauge-val">18</span></div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Drought Risk Score</div><div class="kpi-gauge">${gaugeSvg(0.7)}<span class="kpi-gauge-val">0.7</span></div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Earthquake Risk Score</div><div class="kpi-gauge">${gaugeSvg(33.8)}<span class="kpi-gauge-val">33.8</span></div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Heat Wave Risk Score</div><div class="kpi-gauge">${gaugeSvg(9.8)}<span class="kpi-gauge-val">9.8</span></div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Landslide Risk Score</div><div class="kpi-gauge">${gaugeSvg(1.4)}<span class="kpi-gauge-val">1.4</span></div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Strong Wind Risk Score</div><div class="kpi-gauge">${gaugeSvg(7.5)}<span class="kpi-gauge-val">7.5</span></div></div>
+      </section>
+
+      <div class="raptor-map-wrap" id="raptor-map-wrap"></div>
+    </main>
   `;
 
-  container.querySelectorAll('[data-host]').forEach((btn) => {
-    btn.addEventListener('click', () => store.set({ host: btn.getAttribute('data-host') }));
+  container.querySelectorAll('[data-host]').forEach((b) => {
+    b.addEventListener('click', () => store.set({ host: b.getAttribute('data-host') }));
   });
-  container.querySelector('#host-launch-vfs').addEventListener('click', () => onOpenVfs());
-  container.querySelector('#host-launch-vfs-top').addEventListener('click', () => onOpenVfs());
-  container.querySelector('#host-open-ultra').addEventListener('click', () => {
-    store.set({ vfsOpen: true, mode: 'ultra', onboarded: true });
-  });
-  container.querySelector('#host-zoom-reset').addEventListener('click', () => {
-    mapPan = { x: 0, y: 0, zoom: 1 };
-    renderHostViewport(container.querySelector('#host-viewport'));
-  });
+  container.querySelector('#rail-vfs-trigger').addEventListener('click', () => onTogglePopover());
 
-  renderHostViewport(container.querySelector('#host-viewport'));
-  hydrateIcons(container);
-}
-
-function renderHostViewport(viewport) {
-  const s = store.state;
-  if (s.host === 'studio') {
-    viewport.innerHTML = `
-      <div class="studio-view">
-        <div class="studio-kpis">
-          <div class="studio-kpi"><div class="studio-kpi-label">Staged Datasets</div><div class="studio-kpi-val">${s.attachedLayers.length}</div></div>
-          <div class="studio-kpi"><div class="studio-kpi-label">GeoParquet Rows</div><div class="studio-kpi-val">14.8M</div></div>
-          <div class="studio-kpi"><div class="studio-kpi-label">Active Host Mode</div><div class="studio-kpi-val">Data Studio</div></div>
-          <div class="studio-kpi"><div class="studio-kpi-label">CRS Projection</div><div class="studio-kpi-val">EPSG:4326</div></div>
-        </div>
-        <div class="table-wrap" style="border:1px solid var(--border-subtle);border-radius:var(--shape-card);background:var(--surface-default)">
-          <table class="vfs-table">
-            <thead><tr><th>Staged Dataset</th><th>Bounding Box</th><th>Status</th><th>Visible</th></tr></thead>
+  const wrap = container.querySelector('#raptor-map-wrap');
+  if (!isRaptor) {
+    wrap.innerHTML = `
+      <div style="padding:20px;height:100%;overflow:auto;color:#0f172a;">
+        <h3 style="margin:0 0 12px;">MapLarge Data Studio · Staged Datasets (${s.attachedLayers.length})</h3>
+        <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+          <table class="vfs-table" style="color:#0f172a;">
+            <thead><tr><th>Dataset</th><th>BBox</th><th>Status</th><th>Visible</th></tr></thead>
             <tbody>
               ${s.attachedLayers.map((l, idx) => `
                 <tr>
                   <td><strong>${l.name}</strong></td>
                   <td class="mono">${l.bbox ? l.bbox.map((n) => n.toFixed(2)).join(', ') : 'Global'}</td>
-                  <td><span class="hds-tag hds-tag-success">Attached</span></td>
-                  <td><input type="checkbox" data-toggle-layer="${idx}" ${l.visible ? 'checked' : ''} /></td>
+                  <td><span class="hds-tag hds-tag-blue">Attached</span></td>
+                  <td><input type="checkbox" data-host-layer="${idx}" ${l.visible ? 'checked' : ''} /></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -105,52 +113,41 @@ function renderHostViewport(viewport) {
         </div>
       </div>
     `;
-    viewport.querySelectorAll('[data-toggle-layer]').forEach((cb) => {
+    wrap.querySelectorAll('[data-host-layer]').forEach((cb) => {
       cb.addEventListener('change', () => {
         const layers = [...store.state.attachedLayers];
-        const i = Number(cb.getAttribute('data-toggle-layer'));
-        layers[i] = { ...layers[i], visible: cb.checked };
+        layers[Number(cb.getAttribute('data-host-layer'))].visible = cb.checked;
         store.set({ attachedLayers: layers });
       });
     });
     return;
   }
 
-  viewport.innerHTML = `
-    <canvas class="host-canvas" id="raptor-canvas"></canvas>
-    <div class="host-hud">
-      <div class="host-hud-title">
-        <span>Raptor Layer Stack</span>
-        <span class="hds-tag">WebGL2 Sim</span>
-      </div>
-      ${s.attachedLayers.map((l, idx) => `
-        <label class="host-layer-row">
-          <span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            <span style="width:8px;height:8px;border-radius:50%;background:${l.color};flex-shrink:0"></span>
-            <span style="overflow:hidden;text-overflow:ellipsis">${l.name}</span>
-          </span>
-          <input type="checkbox" data-toggle-layer="${idx}" ${l.visible ? 'checked' : ''} />
-        </label>
-      `).join('')}
+  wrap.innerHTML = `
+    <canvas class="raptor-map-canvas" id="raptor-map-canvas"></canvas>
+    <div class="raptor-zoom-box">
+      <button id="raptor-z-in" type="button" title="Zoom In">+</button>
+      <button id="raptor-z-out" type="button" title="Zoom Out">-</button>
+      <button id="raptor-z-reset" type="button" title="Reset View">⌂</button>
     </div>
-    <div class="host-coords" id="host-coords">LAT ${cursorLatLon.lat.toFixed(4)}  LON ${cursorLatLon.lon.toFixed(4)}  |  ZOOM ${mapPan.zoom.toFixed(1)}x</div>
+    <div class="raptor-legend">
+      <strong>Wildfire Annual Loss Score</strong>
+      <span>585 shapes</span>
+      <span style="display:inline-flex;gap:3px;align-items:center;">
+        <i style="width:12px;height:10px;background:#fed7aa;display:inline-block;"></i>
+        <i style="width:12px;height:10px;background:#fb923c;display:inline-block;"></i>
+        <i style="width:12px;height:10px;background:#ef4444;display:inline-block;"></i>
+        <i style="width:12px;height:10px;background:#be185d;display:inline-block;"></i>
+      </span>
+      <span>Powered by MapLarge</span>
+    </div>
   `;
 
-  viewport.querySelectorAll('[data-toggle-layer]').forEach((cb) => {
-    cb.addEventListener('change', () => {
-      const layers = [...store.state.attachedLayers];
-      const i = Number(cb.getAttribute('data-toggle-layer'));
-      layers[i] = { ...layers[i], visible: cb.checked };
-      store.set({ attachedLayers: layers });
-    });
-  });
-
-  const canvas = viewport.querySelector('#raptor-canvas');
-  const coordsEl = viewport.querySelector('#host-coords');
+  const canvas = wrap.querySelector('#raptor-map-canvas');
   let dragging = false;
   let last = { x: 0, y: 0 };
 
-  const draw = () => {
+  const drawMap = () => {
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -158,92 +155,129 @@ function renderHostViewport(viewport) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const isLight = store.state.theme === 'light';
-    ctx.fillStyle = isLight ? '#e8f1f5' : '#071017';
+    // Light OpenStreetMap-style cartographic base (matches 06-1)
+    ctx.fillStyle = '#e6ecee';
     ctx.fillRect(0, 0, rect.width, rect.height);
 
-    // Tactical graticule grid
-    ctx.strokeStyle = isLight ? 'rgba(0, 88, 129, 0.12)' : 'rgba(0, 148, 217, 0.12)';
-    ctx.lineWidth = 1;
-    const step = 48 * mapPan.zoom;
-    const ox = ((mapPan.x % step) + step) % step;
-    const oy = ((mapPan.y % step) + step) % step;
-    for (let x = ox; x < rect.width; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, rect.height); ctx.stroke();
-    }
-    for (let y = oy; y < rect.height; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(rect.width, y); ctx.stroke();
-    }
+    const cx = rect.width * 0.5 + mapCam.x;
+    const cy = rect.height * 0.5 + mapCam.y;
+    const z = mapCam.zoom;
 
-    const project = (lon, lat) => {
-      const x = ((lon + 180) / 360) * rect.width * mapPan.zoom + mapPan.x;
-      const y = ((90 - lat) / 180) * rect.height * mapPan.zoom + mapPan.y;
-      return [x, y];
-    };
+    // Ocean SW corner
+    ctx.fillStyle = '#cfe4f2';
+    ctx.beginPath();
+    ctx.moveTo(0, rect.height * 0.48);
+    ctx.lineTo(rect.width * 0.14, rect.height * 0.56);
+    ctx.lineTo(rect.width * 0.34, rect.height * 0.85);
+    ctx.lineTo(rect.width * 0.39, rect.height);
+    ctx.lineTo(0, rect.height);
+    ctx.closePath();
+    ctx.fill();
 
-    // Draw stylized continents & corridors
-    ctx.strokeStyle = isLight ? 'rgba(8, 16, 20, 0.18)' : 'rgba(125, 200, 236, 0.2)';
-    ctx.lineWidth = 1.2;
-    const corridors = [
-      [[-125, 48], [-120, 34], [-97, 26], [-81, 25], [-76, 37], [-70, 42], [-66, 45]],
-      [[-10, 36], [0, 51], [10, 55], [25, 40], [36, 32], [56, 26], [62, 25]]
+    // Subtle terrain / county polygons
+    const parcels = [
+      { pts: [[-0.28, -0.35], [-0.08, -0.38], [0.02, -0.15], [-0.18, -0.05]], c: '#fed7aa' },
+      { pts: [[-0.22, -0.25], [-0.06, -0.26], [-0.01, -0.04], [-0.16, 0.04]], c: '#fb923c' },
+      { pts: [[-0.14, -0.18], [0.04, -0.20], [0.09, 0.02], [-0.09, 0.06]], c: '#ef4444' },
+      { pts: [[-0.08, -0.04], [0.10, -0.08], [0.14, 0.14], [-0.03, 0.16]], c: '#db2777' },
+      { pts: [[0.04, -0.18], [0.22, -0.12], [0.26, 0.10], [0.09, 0.08]], c: '#f97316' },
+      { pts: [[0.10, 0.02], [0.32, -0.04], [0.38, 0.22], [0.14, 0.24]], c: '#fdba74' },
+      { pts: [[-0.18, 0.05], [0.00, 0.07], [0.03, 0.28], [-0.12, 0.26]], c: '#ef4444' },
+      { pts: [[-0.02, 0.15], [0.18, 0.12], [0.22, 0.34], [0.04, 0.35]], c: '#be185d' },
+      { pts: [[-0.10, -0.30], [0.12, -0.34], [0.18, -0.16], [-0.02, -0.14]], c: '#fca5a5' },
+      { pts: [[0.16, -0.22], [0.34, -0.18], [0.36, 0.02], [0.20, 0.00]], c: '#fed7aa' },
     ];
-    for (const poly of corridors) {
+
+    for (const p of parcels) {
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = 0.78;
       ctx.beginPath();
-      poly.forEach(([lon, lat], i) => {
-        const [px, py] = project(lon, lat);
+      p.pts.forEach(([nx, ny], i) => {
+        const px = cx + nx * rect.width * z;
+        const py = cy + ny * rect.height * z;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Fine parcel micro-clusters
+    for (let i = 0; i < 160; i++) {
+      const rx = (((i * 73) % 100) / 100 - 0.5) * 0.55;
+      const ry = (((i * 41) % 100) / 100 - 0.5) * 0.65;
+      const px = cx + rx * rect.width * z;
+      const py = cy + ry * rect.height * z;
+      const colors = ['#ef4444', '#f97316', '#db2777', '#fb923c', '#be185d'];
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.globalAlpha = 0.7;
+      ctx.fillRect(px, py, 6 * z, 5 * z);
+    }
+    ctx.globalAlpha = 1;
+
+    // Highway network lines
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    const roads = [
+      [[-0.45, -0.22], [-0.15, -0.22], [0.08, -0.12], [0.38, -0.02]],
+      [[-0.25, -0.45], [-0.18, -0.12], [-0.10, 0.22], [-0.04, 0.45]],
+      [[-0.40, 0.12], [-0.12, 0.06], [0.16, 0.18], [0.42, 0.28]]
+    ];
+    for (const r of roads) {
+      ctx.beginPath();
+      r.forEach(([nx, ny], i) => {
+        const px = cx + nx * rect.width * z;
+        const py = cy + ny * rect.height * z;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       });
       ctx.stroke();
     }
 
-    // Draw attached layers
-    for (const layer of store.state.attachedLayers) {
-      if (!layer.visible || !layer.bbox) continue;
-      const [minLon, minLat, maxLon, maxLat] = layer.bbox;
-      const [x1, y2] = project(minLon, minLat);
-      const [x2, y1] = project(maxLon, maxLat);
-      const cx = (x1 + x2) / 2;
-      const cy = (y1 + y2) / 2;
-
-      ctx.fillStyle = layer.color + '28';
-      ctx.strokeStyle = layer.color;
-      ctx.lineWidth = 2;
-      ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.max(18, Math.abs(x2 - x1)), Math.max(14, Math.abs(y2 - y1)));
-      ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.max(18, Math.abs(x2 - x1)), Math.max(14, Math.abs(y2 - y1)));
-
-      ctx.fillStyle = layer.color;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.font = '11px "Aktiv Grotesk", sans-serif';
-      ctx.fillStyle = isLight ? '#081014' : '#f5fcff';
-      ctx.fillText(layer.name, cx + 8, cy + 4);
+    // City Labels
+    const cities = [
+      ['Chino Hills', -0.29, -0.34],
+      ['Riverside', -0.17, -0.30],
+      ['Moreno Valley', -0.08, -0.28],
+      ['Palm Springs', 0.16, -0.20],
+      ['Indio', 0.29, -0.12],
+      ['Oceanside', -0.15, 0.28],
+      ['Escondido', -0.08, 0.30]
+    ];
+    ctx.font = '600 11px "Aktiv Grotesk", sans-serif';
+    ctx.fillStyle = '#334155';
+    for (const [name, nx, ny] of cities) {
+      ctx.fillText(name, cx + nx * rect.width * z, cy + ny * rect.height * z);
     }
+
+    // Highlight attached VFS layers on Raptor map
+    store.state.attachedLayers.forEach((layer, idx) => {
+      if (!layer.visible) return;
+      const px = cx + (-0.08 + idx * 0.06) * rect.width * z;
+      const py = cy + (-0.12 + idx * 0.05) * rect.height * z;
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(px - 28, py - 18, 56, 36);
+      ctx.fillStyle = 'rgba(16, 19, 21, 0.86)';
+      ctx.fillRect(px - 28, py - 34, Math.max(80, layer.name.length * 6), 16);
+      ctx.fillStyle = '#f5fcff';
+      ctx.font = '10px "Aktiv Grotesk", sans-serif';
+      ctx.fillText(layer.name, px - 24, py - 23);
+    });
   };
+
+  wrap.querySelector('#raptor-z-in').addEventListener('click', () => { mapCam.zoom = Math.min(3, mapCam.zoom * 1.2); drawMap(); });
+  wrap.querySelector('#raptor-z-out').addEventListener('click', () => { mapCam.zoom = Math.max(0.7, mapCam.zoom * 0.85); drawMap(); });
+  wrap.querySelector('#raptor-z-reset').addEventListener('click', () => { mapCam = { x: 0, y: 0, zoom: 1 }; drawMap(); });
 
   canvas.addEventListener('mousedown', (e) => { dragging = true; last = { x: e.clientX, y: e.clientY }; });
   window.addEventListener('mouseup', () => { dragging = false; });
   canvas.addEventListener('mousemove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const lon = ((e.clientX - rect.left - mapPan.x) / (rect.width * mapPan.zoom)) * 360 - 180;
-    const lat = 90 - ((e.clientY - rect.top - mapPan.y) / (rect.height * mapPan.zoom)) * 180;
-    cursorLatLon = { lat, lon };
-    coordsEl.textContent = `LAT ${lat.toFixed(4)}  LON ${lon.toFixed(4)}  |  ZOOM ${mapPan.zoom.toFixed(1)}x`;
-    if (dragging) {
-      mapPan.x += e.clientX - last.x;
-      mapPan.y += e.clientY - last.y;
-      last = { x: e.clientX, y: e.clientY };
-      draw();
-    }
+    if (!dragging) return;
+    mapCam.x += e.clientX - last.x;
+    mapCam.y += e.clientY - last.y;
+    last = { x: e.clientX, y: e.clientY };
+    drawMap();
   });
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.89;
-    mapPan.zoom = Math.max(0.7, Math.min(8, mapPan.zoom * factor));
-    draw();
-  }, { passive: false });
 
-  requestAnimationFrame(draw);
+  requestAnimationFrame(drawMap);
 }

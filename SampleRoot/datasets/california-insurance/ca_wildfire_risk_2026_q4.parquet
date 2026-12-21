@@ -1,0 +1,4 @@
+PARQUET_MAGIC_PAR1_STUB
+schema: { parcel_id: string, risk_score: float32, wildfire_idx: float32, geom: WKBPolygon(EPSG:4326) }
+rows: 915420
+crs: EPSG:4326

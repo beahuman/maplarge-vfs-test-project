@@ -325,6 +325,39 @@ export default {
       return json({ executed, errors: [] });
     }
 
+    if (p === '/api/files/chat' && request.method === 'POST') {
+      const body = await request.json();
+      const prompt = (body.prompt || '').trim();
+      const plan = buildPlan(prompt, body.selectedPaths || []);
+      const fileList = [...files.values()].slice(0, 20).map((f) => `${f.path} (${f.extension}, ${f.sizeBytes}B)`).join('\n');
+      let reply = plan.operations.length
+        ? `Staged ${plan.operations.length} operation(s) for review. Click Approve & Attach to execute.`
+        : 'No file mutations staged. Ask me to find, stage, attach, copy, move, or create a folder.';
+      let modelUsed = 'deterministic-fallback';
+
+      if (env.AI) {
+        try {
+          const aiRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+            messages: [
+              {
+                role: 'system',
+                content: `You are Mappy, the MapLarge Virtual File System AI agent embedded in ${body.host || 'Raptor'}. Be concise (2 sentences max). Reference exact file paths from this VFS inventory when helpful:\n${fileList}`
+              },
+              { role: 'user', content: prompt }
+            ],
+            max_tokens: 160
+          });
+          if (aiRes && typeof aiRes.response === 'string' && aiRes.response.trim()) {
+            reply = aiRes.response.trim();
+            modelUsed = '@cf/meta/llama-3.1-8b-instruct';
+          }
+        } catch {
+          // Safe deterministic fallback
+        }
+      }
+      return json({ reply, model: modelUsed, plan: plan.operations.length ? plan : null });
+    }
+
     return json({ error: 'Not found.' }, 404);
   }
 };

@@ -97,3 +97,16 @@ public sealed record VfsBatchPlan(
 public sealed record VfsExecutePlanRequest(
     IReadOnlyList<VfsBatchOperation> Operations
 );
+
+public sealed record VfsChatRequest(
+    string Prompt,
+    string? Host = "raptor",
+    string? CurrentPath = null,
+    IReadOnlyList<string>? SelectedPaths = null
+);
+
+public sealed record VfsChatResponse(
+    string Reply,
+    string Model,
+    VfsBatchPlan? Plan
+);

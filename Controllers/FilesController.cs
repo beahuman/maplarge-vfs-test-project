@@ -186,4 +186,16 @@ public sealed class FilesController : ControllerBase
         var (executed, errors) = _vfs.ExecuteBatchPlan(req.Operations);
         return Ok(new { executed, errors });
     }
+
+    [HttpPost("chat")]
+    public IActionResult Chat([FromBody] VfsChatRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Prompt))
+            return BadRequest(new { error = "Prompt is required." });
+        var plan = _vfs.BuildBatchPlan(new VfsPlanRequest(req.Prompt, req.CurrentPath, req.SelectedPaths));
+        var reply = plan.Operations.Count > 0
+            ? $"Staged {plan.Operations.Count} {plan.Operations[0].Action} operation(s) for host '{req.Host ?? "raptor"}'. Review and click Approve & Execute."
+            : "I searched the VFS index and found no matching file mutations for that query. Try specifying a dataset name, extension, or destination folder.";
+        return Ok(new VfsChatResponse(reply, "dotnet-deterministic-planner", plan.Operations.Count > 0 ? plan : null));
+    }
 }

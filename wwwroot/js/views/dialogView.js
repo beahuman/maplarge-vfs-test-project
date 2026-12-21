@@ -4,220 +4,151 @@ import { iconSvg, formatBytes } from '../icons.js';
 import { attachToHost } from '../host.js';
 import { showToast, showPromptModal, showDeleteConfirmModal, showMoveCopyModal, showPreviewModal } from '../modals.js';
 
-let sortBy = 'name';
-let sortDir = 1;
-let opsOpen = true;
+let opsOpen = false;
 let activePlan = null;
+
+const FAVORITES = [
+  { label: 'California Insurance', path: 'datasets/california-insurance' },
+  { label: 'AIS Maritime Feeds', path: 'datasets/ais-maritime' },
+  { label: 'Radar & GeoTIFF', path: 'datasets/sar-imagery' },
+  { label: 'GeoParquet Partitions', path: 'datasets/geoparquet' }
+];
+
+const BUCKETS = [
+  { label: '/prod/raptor/', path: 'raptor-layers' },
+  { label: '/prod/configs/', path: 'configs' },
+  { label: '/prod/missions/', path: 'missions' },
+  { label: '/prod/skills/', path: 'skills' },
+  { label: '/archive/2025/', path: 'archive' }
+];
 
 export async function renderDialogView(stage) {
   const s = store.state;
-  const [tree, listing] = await Promise.all([
-    api.tree(),
-    s.q || s.ext ? api.search(s.path, s.q, s.ext) : api.browse(s.path)
-  ]);
+  const listing = s.q || s.ext ? await api.search(s.path, s.q, s.ext) : await api.browse(s.path);
 
   const items = [
-    ...listing.folders.map((f) => ({ ...f, kind: 'folder', extension: '', sizeBytes: 0, tags: ['folder'] })),
+    ...listing.folders.map((f) => ({ ...f, kind: 'folder', extension: 'DIR', sizeBytes: 0 })),
     ...listing.files.map((f) => ({ ...f, kind: 'file' }))
   ];
-
-  items.sort((a, b) => {
-    if (a.kind !== b.kind && sortBy === 'name') return a.kind === 'folder' ? -1 : 1;
-    const av = a[sortBy] ?? '';
-    const bv = b[sortBy] ?? '';
-    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * sortDir;
-    return String(av).localeCompare(String(bv)) * sortDir;
-  });
-
   const selSet = new Set(s.selected);
   const selectedItems = items.filter((it) => selSet.has(it.path));
 
-  const flatTree = [];
-  function walkTree(node, depth = 0) {
-    flatTree.push({ name: node.name, path: node.path, fileCount: node.fileCount, depth });
-    for (const ch of node.children || []) walkTree(ch, depth + 1);
-  }
-  walkTree(tree);
-
-  const crumbs = s.path ? s.path.split('/').filter(Boolean) : [];
-
   stage.innerHTML = `
-    <div class="dialog-layout ${opsOpen ? 'with-ops' : ''}">
-      <aside class="vfs-sidebar">
-        <div class="sidebar-section-title">Directories</div>
-        ${flatTree.map((n) => `
-          <button class="tree-node-btn ${s.path === n.path ? 'active' : ''}" data-nav-path="${n.path}" style="padding-left:${8 + n.depth * 14}px" type="button">
-            <span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-              ${iconSvg('folder', 14)} <span>${n.name}</span>
-            </span>
-            <span class="hds-tag">${n.fileCount}</span>
+    <div class="m1-modal ${opsOpen ? 'with-ops' : ''}">
+      <aside class="m1-sidebar">
+        <div class="m1-sec-lbl">Favorites</div>
+        ${FAVORITES.map((f) => `
+          <button class="m1-nav-btn ${s.path === f.path ? 'active' : ''}" data-m1-path="${f.path}" type="button">
+            ${iconSvg('sparkle', 13)} <span>${f.label}</span>
+          </button>
+        `).join('')}
+
+        <div class="m1-sec-lbl" style="margin-top:8px;">Mounted Buckets</div>
+        <button class="m1-nav-btn ${s.path === '' ? 'active' : ''}" data-m1-path="" type="button">
+          ${iconSvg('folder', 13)} <span>/home/</span>
+        </button>
+        ${BUCKETS.map((b) => `
+          <button class="m1-nav-btn ${s.path === b.path ? 'active' : ''}" data-m1-path="${b.path}" type="button">
+            ${iconSvg('folder', 13)} <span class="mono" style="font-size:11.5px;">${b.label}</span>
           </button>
         `).join('')}
       </aside>
 
-      <section class="dialog-main">
-        <div class="dialog-toolbar">
-          <div class="toolbar-group">
-            <div style="position:relative;display:flex;align-items:center;">
-              <input class="hds-input" id="dialog-search" placeholder="Search files or tags…" value="${s.q.replace(/"/g, '&quot;')}" style="width:210px;padding-left:28px;" />
-              <span style="position:absolute;left:8px;color:var(--content-tertiary);pointer-events:none;">${iconSvg('search', 14)}</span>
-            </div>
-            <select class="hds-select" id="dialog-ext-filter" aria-label="Filter by extension">
-              <option value="">All types</option>
-              ${['geojson', 'csv', 'json', 'parquet', 'tif', 'pmtiles', 'md'].map((e) => `<option value="${e}" ${s.ext === e ? 'selected' : ''}>.${e}</option>`).join('')}
-            </select>
-            ${s.q || s.ext ? `<button class="hds-btn hds-btn-ghost hds-btn-sm" id="dialog-clear-search" type="button">Clear</button>` : ''}
+      <section class="m1-main">
+        <div class="m1-topbar">
+          <div style="position:relative;flex:1;display:flex;align-items:center;">
+            <input class="hds-input" id="m1-search" style="width:100%;padding-left:30px;" placeholder="Search ${listing.fileCount + listing.folderCount} items in /${s.path || 'home'}…" value="${s.q.replace(/"/g, '&quot;')}" />
+            <span style="position:absolute;left:9px;color:#939698;pointer-events:none;">${iconSvg('search', 14)}</span>
           </div>
-
-          <div class="toolbar-group">
-            <label class="hds-btn hds-btn-primary hds-btn-sm" style="cursor:pointer;">
-              ${iconSvg('upload', 14)} Upload
-              <input type="file" id="dialog-upload-input" multiple hidden />
-            </label>
-            <button class="hds-btn hds-btn-outline hds-btn-sm" id="dialog-mkdir-btn" type="button">${iconSvg('plus', 14)} Folder</button>
-            <button class="hds-btn hds-btn-outline hds-btn-sm" id="dialog-move-btn" ${selectedItems.length ? '' : 'disabled'} type="button">${iconSvg('move', 14)} Move</button>
-            <button class="hds-btn hds-btn-outline hds-btn-sm" id="dialog-copy-btn" ${selectedItems.length ? '' : 'disabled'} type="button">${iconSvg('copy', 14)} Copy</button>
-            <button class="hds-btn hds-btn-outline hds-btn-sm" id="dialog-rename-btn" ${selectedItems.length === 1 ? '' : 'disabled'} type="button">${iconSvg('edit', 14)} Rename</button>
-            <button class="hds-btn hds-btn-danger hds-btn-sm" id="dialog-del-btn" ${selectedItems.length ? '' : 'disabled'} type="button">${iconSvg('trash', 14)} Delete</button>
-            <button class="hds-btn hds-btn-priority hds-btn-sm" id="dialog-attach-btn" ${selectedItems.some((i) => i.kind === 'file') ? '' : 'disabled'} type="button">${iconSvg('layers', 14)} Attach to ${s.host === 'raptor' ? 'Raptor' : 'Studio'}</button>
-            <button class="hds-btn hds-btn-outline hds-btn-sm" id="dialog-toggle-ops" type="button">${iconSvg('sparkle', 14)} AI Bulk Ops</button>
-          </div>
+          <label class="hds-btn hds-btn-outline hds-btn-sm" style="cursor:pointer;">
+            ${iconSvg('upload', 14)} Upload
+            <input type="file" id="m1-upload" multiple hidden />
+          </label>
+          <button class="hds-btn hds-btn-outline hds-btn-sm" id="m1-mkdir" type="button">${iconSvg('plus', 14)} New Folder</button>
+          <button class="hds-btn hds-btn-priority hds-btn-sm" id="m1-ops-btn" type="button">${iconSvg('sparkle', 14)} AI Bulk Ops</button>
         </div>
 
-        <div class="breadcrumbs">
-          <div class="crumb-list">
-            <button class="crumb-btn" data-nav-path="" type="button">Home</button>
-            ${crumbs.map((seg, i) => {
-              const target = crumbs.slice(0, i + 1).join('/');
-              return `<span style="color:var(--content-tertiary)">/</span><button class="crumb-btn" data-nav-path="${target}" type="button">${seg}</button>`;
-            }).join('')}
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;color:var(--content-secondary);">
-            <span>${listing.folderCount} folders</span>
-            <span>·</span>
-            <span>${listing.fileCount} files</span>
-            <span>·</span>
-            <span class="mono">${formatBytes(listing.totalSizeBytes)}</span>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          ${items.length === 0 ? `
-            <div style="padding:48px;text-align:center;color:var(--content-secondary);">
-              <p style="margin:0 0 10px;">No folders or files match this view.</p>
-              ${s.q || s.ext ? `<button class="hds-btn hds-btn-outline hds-btn-sm" id="empty-clear-btn" type="button">Clear Search & Filters</button>` : ''}
+        ${selectedItems.length ? `
+          <div style="padding:6px 16px;background:#14181c;border-bottom:1px solid #222629;display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+            <span><strong>${selectedItems.length}</strong> selected (${formatBytes(selectedItems.reduce((a, b) => a + b.sizeBytes, 0))})</span>
+            <div style="display:flex;gap:6px;">
+              <button class="hds-btn hds-btn-primary hds-btn-sm" id="m1-attach" type="button">Attach to Raptor</button>
+              <button class="hds-btn hds-btn-outline hds-btn-sm" id="m1-move" type="button">Move</button>
+              <button class="hds-btn hds-btn-outline hds-btn-sm" id="m1-copy" type="button">Copy</button>
+              ${selectedItems.length === 1 ? `<button class="hds-btn hds-btn-outline hds-btn-sm" id="m1-rename" type="button">Rename</button>` : ''}
+              <button class="hds-btn hds-btn-danger hds-btn-sm" id="m1-delete" type="button">Delete</button>
             </div>
-          ` : `
-            <table class="vfs-table">
-              <thead>
-                <tr>
-                  <th style="width:32px;"><input type="checkbox" id="dialog-select-all" ${selectedItems.length && selectedItems.length === items.length ? 'checked' : ''} aria-label="Select all" /></th>
-                  <th data-sort="name">Name</th>
-                  <th data-sort="extension">Type</th>
-                  <th data-sort="sizeBytes">Size</th>
-                  <th data-sort="modifiedUtc">Modified</th>
-                  <th style="width:120px;">Actions</th>
+          </div>
+        ` : ''}
+
+        <div class="m1-table-wrap">
+          <table class="m1-table">
+            <tbody>
+              ${items.length === 0 ? `
+                <tr><td colspan="5" style="text-align:center;padding:36px;color:#939698;">Empty directory or no search matches.</td></tr>
+              ` : items.map((it) => `
+                <tr class="${selSet.has(it.path) ? 'selected' : ''}">
+                  <td style="width:30px;"><input type="checkbox" class="m1-check" data-path="${it.path}" ${selSet.has(it.path) ? 'checked' : ''} /></td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" data-open="${it.path}" data-kind="${it.kind}">
+                      <span style="color:${it.kind === 'folder' ? '#fff200' : '#7dc8ec'}">${iconSvg(it.kind === 'folder' ? 'folder' : 'file', 15)}</span>
+                      <span style="font-weight:500;">${it.name}</span>
+                    </div>
+                  </td>
+                  <td><span style="color:#fff200;font-size:11.5px;font-weight:600;">${(it.extension || 'FILE').toUpperCase()}</span></td>
+                  <td class="mono" style="font-size:12px;color:#b8bec2;">${it.kind === 'folder' ? `${it.itemCount} items` : formatBytes(it.sizeBytes)}</td>
+                  <td class="mono" style="font-size:11.5px;color:#939698;">${new Date(it.modifiedUtc).toLocaleDateString()}</td>
+                  <td style="width:92px;">
+                    <div style="display:flex;gap:4px;justify-content:flex-end;">
+                      ${it.kind === 'file' ? `
+                        <a class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" href="${api.downloadUrl(it.path)}" download title="Download">${iconSvg('download', 13)}</a>
+                        <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-m1-preview="${it.path}" title="Preview" type="button">${iconSvg('eye', 13)}</button>
+                      ` : ''}
+                      <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-m1-del-one="${it.path}" title="Delete" type="button" style="color:#fca5a5;">${iconSvg('trash', 13)}</button>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                ${items.map((it) => `
-                  <tr class="${selSet.has(it.path) ? 'selected' : ''}">
-                    <td><input type="checkbox" class="row-check" data-path="${it.path}" ${selSet.has(it.path) ? 'checked' : ''} /></td>
-                    <td>
-                      <div class="name-cell" data-open-path="${it.path}" data-open-kind="${it.kind}">
-                        <span style="color:${it.kind === 'folder' ? 'var(--interactive-priority-default)' : 'var(--content-accent-subtle)'}">${iconSvg(it.kind === 'folder' ? 'folder' : 'file', 16)}</span>
-                        <span>${it.name}</span>
-                      </div>
-                    </td>
-                    <td><span class="hds-tag">${it.kind === 'folder' ? 'DIR' : (it.extension || 'FILE').toUpperCase()}</span></td>
-                    <td class="mono">${it.kind === 'folder' ? `${it.itemCount} items` : formatBytes(it.sizeBytes)}</td>
-                    <td class="mono">${new Date(it.modifiedUtc).toLocaleDateString()}</td>
-                    <td>
-                      <div style="display:flex;gap:4px;">
-                        ${it.kind === 'file' ? `
-                          <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-preview="${it.path}" title="Preview" type="button">${iconSvg('eye', 14)}</button>
-                          <a class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" href="${api.downloadUrl(it.path)}" download title="Download">${iconSvg('download', 14)}</a>
-                        ` : ''}
-                      </div>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          `}
+              `).join('')}
+            </tbody>
+          </table>
         </div>
       </section>
 
       ${opsOpen ? `
-        <aside class="ops-drawer">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <strong style="display:flex;align-items:center;gap:6px;">${iconSvg('sparkle', 15)} AI Staging & Bulk Ops</strong>
-            <span class="hds-tag hds-tag-accent">Diff-Checked</span>
+        <aside style="background:#0c0f12;border-left:1px solid #222629;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12.5px;color:#fff200;">AI Bulk Ops · Diff Plan</strong>
+            <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" id="m1-ops-close" type="button">${iconSvg('x', 13)}</button>
           </div>
-          <p style="margin:0;font-size:12px;color:var(--content-secondary);">
-            Describe a batch file action (e.g. <code>move geojson to archive</code>, <code>copy csv to uploads</code>, <code>attach norfolk</code>). Nothing executes until you review and approve.
-          </p>
-          <textarea class="hds-input" id="ops-prompt" rows="3" style="height:auto;padding:8px;" placeholder="e.g. copy all geojson files to uploads">${activePlan?.prompt || ''}</textarea>
-          <div style="display:flex;gap:6px;">
-            <button class="hds-btn hds-btn-primary hds-btn-sm" id="ops-generate-btn" type="button" style="flex:1;">Generate Plan</button>
-            ${activePlan ? `<button class="hds-btn hds-btn-ghost hds-btn-sm" id="ops-cancel-plan" type="button">Cancel</button>` : ''}
-          </div>
+          <textarea class="hds-input" id="m1-ops-prompt" rows="3" style="height:auto;padding:8px;" placeholder="e.g. copy geojson to uploads">${activePlan?.prompt || ''}</textarea>
+          <button class="hds-btn hds-btn-primary hds-btn-sm" id="m1-ops-gen" type="button">Generate Diff Plan</button>
           ${activePlan ? `
-            <div style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;font-weight:600;">${activePlan.summary}</span>
-                <span class="hds-tag ${activePlan.riskLevel === 'high' ? 'hds-tag-danger' : 'hds-tag-warn'}">${activePlan.riskLevel}</span>
-              </div>
-              ${activePlan.operations.map((op, i) => `
-                <label class="ops-plan-item">
-                  <input type="checkbox" class="op-toggle" data-op-idx="${i}" ${op.selected ? 'checked' : ''} />
-                  <div style="min-width:0;flex:1;">
-                    <div><strong>${op.action.toUpperCase()}</strong> · <span class="mono">${op.sourcePath}</span></div>
-                    <div style="color:var(--content-secondary)">${op.reason}</div>
-                  </div>
-                </label>
-              `).join('')}
-              <button class="hds-btn hds-btn-priority hds-btn-sm" id="ops-execute-btn" ${activePlan.operations.some((o) => o.selected) ? '' : 'disabled'} type="button">
-                ${iconSvg('check', 14)} Approve & Execute
-              </button>
-            </div>
+            <div style="font-size:11.5px;color:#b8bec2;">${activePlan.summary}</div>
+            ${activePlan.operations.map((o, i) => `
+              <label style="display:flex;gap:6px;padding:6px;background:#14181c;border:1px solid #2a2e32;border-radius:6px;font-size:11px;">
+                <input type="checkbox" class="m1-op-cb" data-idx="${i}" ${o.selected ? 'checked' : ''} />
+                <span><strong>${o.action.toUpperCase()}</strong> ${o.sourcePath}</span>
+              </label>
+            `).join('')}
+            <button class="hds-btn hds-btn-priority hds-btn-sm" id="m1-ops-exec" type="button">Approve &amp; Execute</button>
           ` : ''}
         </aside>
       ` : ''}
     </div>
   `;
 
-  stage.querySelectorAll('[data-nav-path]').forEach((b) => {
-    b.addEventListener('click', () => store.set({ path: b.getAttribute('data-nav-path'), selected: [], q: '' }));
+  stage.querySelectorAll('[data-m1-path]').forEach((b) => {
+    b.addEventListener('click', () => store.set({ path: b.getAttribute('data-m1-path'), selected: [], q: '' }));
   });
 
-  const searchInp = stage.querySelector('#dialog-search');
   let timer = null;
-  searchInp.addEventListener('input', () => {
+  const search = stage.querySelector('#m1-search');
+  search.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => store.set({ q: searchInp.value.trim(), selected: [] }), 220);
+    timer = setTimeout(() => store.set({ q: search.value.trim(), selected: [] }), 220);
   });
 
-  stage.querySelector('#dialog-ext-filter').addEventListener('change', (e) => {
-    store.set({ ext: e.target.value, selected: [] });
-  });
-
-  stage.querySelector('#dialog-clear-search')?.addEventListener('click', () => store.set({ q: '', ext: '', selected: [] }));
-  stage.querySelector('#empty-clear-btn')?.addEventListener('click', () => store.set({ q: '', ext: '', selected: [] }));
-
-  stage.querySelectorAll('[data-sort]').forEach((th) => {
-    th.addEventListener('click', () => {
-      const col = th.getAttribute('data-sort');
-      if (sortBy === col) sortDir *= -1; else { sortBy = col; sortDir = 1; }
-      renderDialogView(stage);
-    });
-  });
-
-  stage.querySelector('#dialog-select-all')?.addEventListener('change', (e) => {
-    store.set({ selected: e.target.checked ? items.map((i) => i.path) : [] });
-  });
-
-  stage.querySelectorAll('.row-check').forEach((cb) => {
+  stage.querySelectorAll('.m1-check').forEach((cb) => {
     cb.addEventListener('change', () => {
       const p = cb.getAttribute('data-path');
       const next = new Set(store.state.selected);
@@ -226,122 +157,82 @@ export async function renderDialogView(stage) {
     });
   });
 
-  stage.querySelectorAll('[data-open-path]').forEach((el) => {
+  stage.querySelectorAll('[data-open]').forEach((el) => {
     el.addEventListener('dblclick', () => {
-      const p = el.getAttribute('data-open-path');
-      const k = el.getAttribute('data-open-kind');
-      if (k === 'folder') store.set({ path: p, selected: [], q: '' });
+      const p = el.getAttribute('data-open');
+      if (el.getAttribute('data-kind') === 'folder') store.set({ path: p, selected: [], q: '' });
       else showPreviewModal(p);
     });
   });
 
-  stage.querySelectorAll('[data-preview]').forEach((b) => {
-    b.addEventListener('click', () => showPreviewModal(b.getAttribute('data-preview')));
+  stage.querySelectorAll('[data-m1-preview]').forEach((b) => {
+    b.addEventListener('click', () => showPreviewModal(b.getAttribute('data-m1-preview')));
   });
 
-  stage.querySelector('#dialog-upload-input').addEventListener('change', async (e) => {
+  stage.querySelectorAll('[data-m1-del-one]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const p = b.getAttribute('data-m1-del-one');
+      const item = items.find((i) => i.path === p) || { path: p, sizeBytes: 0 };
+      if (await showDeleteConfirmModal([item])) {
+        await api.remove([p]);
+        showToast(`Deleted '${p}'`, 'success');
+        store.set({ selected: [] });
+      }
+    });
+  });
+
+  stage.querySelector('#m1-upload').addEventListener('change', async (e) => {
     if (!e.target.files?.length) return;
-    try {
-      const res = await api.upload(s.path, e.target.files);
-      showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
-      renderDialogView(stage);
-    } catch (err) {
-      showToast(`Upload failed: ${err.message}`, 'error');
-    }
-  });
-
-  stage.querySelector('#dialog-mkdir-btn').addEventListener('click', async () => {
-    const name = await showPromptModal({ title: 'Create Folder', label: 'Folder name', placeholder: 'e.g. mission-q1', confirmText: 'Create' });
-    if (!name) return;
-    try {
-      await api.createFolder(s.path, name);
-      showToast(`Created folder '${name}'`, 'success');
-      renderDialogView(stage);
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-
-  stage.querySelector('#dialog-rename-btn').addEventListener('click', async () => {
-    const target = selectedItems[0];
-    if (!target) return;
-    const newName = await showPromptModal({ title: 'Rename Item', label: 'New name', initialValue: target.name, confirmText: 'Rename' });
-    if (!newName || newName === target.name) return;
-    try {
-      await api.rename(target.path, newName);
-      showToast(`Renamed to '${newName}'`, 'success');
-      store.set({ selected: [] });
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-
-  stage.querySelector('#dialog-move-btn').addEventListener('click', async () => {
-    const pick = await showMoveCopyModal('Move', selectedItems.length);
-    if (!pick) return;
-    try {
-      const res = await api.move(selectedItems.map((i) => i.path), pick.destinationFolder, pick.overwrite);
-      if (res.errors?.length) showToast(res.errors[0], 'warn');
-      else showToast(`Moved ${res.moved} item(s)`, 'success');
-      store.set({ selected: [] });
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-
-  stage.querySelector('#dialog-copy-btn').addEventListener('click', async () => {
-    const pick = await showMoveCopyModal('Copy', selectedItems.length);
-    if (!pick) return;
-    try {
-      const res = await api.copy(selectedItems.map((i) => i.path), pick.destinationFolder, pick.overwrite);
-      showToast(`Copied ${res.copied} item(s)`, 'success');
-      store.set({ selected: [] });
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-
-  stage.querySelector('#dialog-del-btn').addEventListener('click', async () => {
-    const ok = await showDeleteConfirmModal(selectedItems);
-    if (!ok) return;
-    try {
-      const res = await api.remove(selectedItems.map((i) => i.path));
-      showToast(`Deleted ${res.deleted} item(s)`, 'success');
-      store.set({ selected: [] });
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-
-  stage.querySelector('#dialog-attach-btn').addEventListener('click', () => {
-    const filesOnly = selectedItems.filter((i) => i.kind === 'file');
-    filesOnly.forEach((f) => attachToHost(f));
-    showToast(`Attached ${filesOnly.length} dataset(s) to ${s.host === 'raptor' ? 'Raptor' : 'Studio'}`, 'success');
-  });
-
-  stage.querySelector('#dialog-toggle-ops').addEventListener('click', () => {
-    opsOpen = !opsOpen;
+    const res = await api.upload(s.path, e.target.files);
+    showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
     renderDialogView(stage);
   });
 
-  if (opsOpen) {
-    stage.querySelector('#ops-generate-btn').addEventListener('click', async () => {
-      const prompt = stage.querySelector('#ops-prompt').value.trim();
-      if (!prompt) return;
-      try {
-        activePlan = await api.plan(prompt, s.path, s.selected);
-        renderDialogView(stage);
-      } catch (err) { showToast(err.message, 'error'); }
-    });
-    stage.querySelector('#ops-cancel-plan')?.addEventListener('click', () => { activePlan = null; renderDialogView(stage); });
-    stage.querySelectorAll('.op-toggle').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        activePlan.operations[Number(cb.getAttribute('data-op-idx'))].selected = cb.checked;
-        renderDialogView(stage);
-      });
-    });
-    stage.querySelector('#ops-execute-btn')?.addEventListener('click', async () => {
-      try {
-        const execOps = activePlan.operations.filter((o) => o.selected);
-        const res = await api.executePlan(execOps);
-        for (const op of execOps.filter((o) => o.action === 'attach')) {
-          const f = items.find((i) => i.path === op.sourcePath) || { name: op.sourcePath.split('/').pop(), path: op.sourcePath };
-          attachToHost(f);
-        }
-        showToast(`Executed ${res.executed} operation(s)`, res.errors?.length ? 'warn' : 'success');
-        activePlan = null;
-        store.set({ selected: [] });
-      } catch (err) { showToast(err.message, 'error'); }
-    });
-  }
+  stage.querySelector('#m1-mkdir').addEventListener('click', async () => {
+    const name = await showPromptModal({ title: 'New Folder', label: 'Folder name', placeholder: 'e.g. wildfire-runs', confirmText: 'Create' });
+    if (!name) return;
+    await api.createFolder(s.path, name);
+    showToast(`Created '${name}'`, 'success');
+    renderDialogView(stage);
+  });
+
+  stage.querySelector('#m1-attach')?.addEventListener('click', () => {
+    const files = selectedItems.filter((i) => i.kind === 'file');
+    files.forEach((f) => attachToHost(f));
+    showToast(`Attached ${files.length} layer(s) to Raptor`, 'success');
+  });
+  stage.querySelector('#m1-rename')?.addEventListener('click', async () => {
+    const t = selectedItems[0];
+    const n = await showPromptModal({ title: 'Rename', label: 'New name', initialValue: t.name, confirmText: 'Rename' });
+    if (n && n !== t.name) { await api.rename(t.path, n); store.set({ selected: [] }); }
+  });
+  stage.querySelector('#m1-move')?.addEventListener('click', async () => {
+    const pick = await showMoveCopyModal('Move', selectedItems.length);
+    if (pick) { await api.move(selectedItems.map((i) => i.path), pick.destinationFolder, pick.overwrite); store.set({ selected: [] }); }
+  });
+  stage.querySelector('#m1-copy')?.addEventListener('click', async () => {
+    const pick = await showMoveCopyModal('Copy', selectedItems.length);
+    if (pick) { await api.copy(selectedItems.map((i) => i.path), pick.destinationFolder, pick.overwrite); store.set({ selected: [] }); }
+  });
+  stage.querySelector('#m1-delete')?.addEventListener('click', async () => {
+    if (await showDeleteConfirmModal(selectedItems)) { await api.remove(selectedItems.map((i) => i.path)); store.set({ selected: [] }); }
+  });
+
+  stage.querySelector('#m1-ops-btn').addEventListener('click', () => { opsOpen = !opsOpen; renderDialogView(stage); });
+  stage.querySelector('#m1-ops-close')?.addEventListener('click', () => { opsOpen = false; renderDialogView(stage); });
+  stage.querySelector('#m1-ops-gen')?.addEventListener('click', async () => {
+    const prompt = stage.querySelector('#m1-ops-prompt').value.trim();
+    if (!prompt) return;
+    activePlan = await api.plan(prompt, s.path, s.selected);
+    renderDialogView(stage);
+  });
+  stage.querySelectorAll('.m1-op-cb').forEach((cb) => {
+    cb.addEventListener('change', () => { activePlan.operations[Number(cb.getAttribute('data-idx'))].selected = cb.checked; });
+  });
+  stage.querySelector('#m1-ops-exec')?.addEventListener('click', async () => {
+    const res = await api.executePlan(activePlan.operations.filter((o) => o.selected));
+    showToast(`Executed ${res.executed} operation(s)`, 'success');
+    activePlan = null;
+    store.set({ selected: [] });
+  });
 }

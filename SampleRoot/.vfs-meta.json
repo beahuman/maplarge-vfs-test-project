@@ -615,5 +615,127 @@
       "missions/vfs_architecture_notes.md",
       "configs/raptor_workspace_default.json"
     ]
+  },
+  "datasets/california-insurance/ca_wildfire_risk_2026_q4.parquet": {
+    "bbox": [
+      -118.1,
+      33.4,
+      -115.8,
+      34.25
+    ],
+    "ingestedUtc": "2026-12-21T00:00:00.000Z",
+    "tags": [
+      "geoparquet",
+      "wildfire",
+      "california",
+      "raptor-layer",
+      "915k"
+    ],
+    "cluster": "geoparquet",
+    "hub": 98,
+    "links": [
+      "datasets/california-insurance/fire_perimeter_v4.geojson",
+      "datasets/california-insurance/parcel_loss_scores_915k.csv",
+      "datasets/california-insurance/wildfire_model_eval.ipynb",
+      "skills/raptor_layer_publisher/SKILL.md"
+    ]
+  },
+  "datasets/california-insurance/parcel_loss_scores_915k.csv": {
+    "bbox": [
+      -118,
+      33.35,
+      -115.9,
+      34.15
+    ],
+    "ingestedUtc": "2026-12-21T09:36:00.000Z",
+    "tags": [
+      "csv",
+      "wildfire",
+      "parcels",
+      "california"
+    ],
+    "cluster": "geoparquet",
+    "hub": 88,
+    "links": [
+      "datasets/california-insurance/ca_wildfire_risk_2026_q4.parquet",
+      "datasets/california-insurance/f3_feed_ingestion_schema.json"
+    ]
+  },
+  "datasets/california-insurance/fire_perimeter_v4.geojson": {
+    "bbox": [
+      -117.85,
+      33.5,
+      -116.25,
+      34.05
+    ],
+    "ingestedUtc": "2026-12-21T07:12:00.000Z",
+    "tags": [
+      "geojson",
+      "wildfire",
+      "perimeter",
+      "raptor-layer"
+    ],
+    "cluster": "raptor",
+    "hub": 93,
+    "links": [
+      "datasets/california-insurance/ca_wildfire_risk_2026_q4.parquet",
+      "datasets/california-insurance/wildfire_model_eval.ipynb"
+    ]
+  },
+  "datasets/california-insurance/wildfire_model_eval.ipynb": {
+    "bbox": [
+      -118.1,
+      33.4,
+      -115.8,
+      34.25
+    ],
+    "ingestedUtc": "2026-12-20T12:00:00.000Z",
+    "tags": [
+      "notebook",
+      "mlflow",
+      "wildfire",
+      "gpu"
+    ],
+    "cluster": "skills",
+    "hub": 85,
+    "links": [
+      "datasets/california-insurance/ca_wildfire_risk_2026_q4.parquet",
+      "datasets/california-insurance/fire_perimeter_v4.geojson"
+    ]
+  },
+  "datasets/california-insurance/f3_feed_ingestion_schema.json": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-19T12:00:00.000Z",
+    "tags": [
+      "schema",
+      "f3",
+      "ingest",
+      "california"
+    ],
+    "cluster": "configs",
+    "hub": 76,
+    "links": [
+      "datasets/california-insurance/parcel_loss_scores_915k.csv",
+      "configs/ingest_pipeline_schema.json"
+    ]
+  },
+  "radar_tiles/socal_nexrad_01.tif": {
+    "bbox": [
+      -118.2,
+      33.1,
+      -115.5,
+      34.4
+    ],
+    "ingestedUtc": "2026-12-21T04:48:00.000Z",
+    "tags": [
+      "radar",
+      "geotiff",
+      "socal"
+    ],
+    "cluster": "sar",
+    "hub": 74,
+    "links": [
+      "datasets/sar-imagery/radar_tiles_manifest.json"
+    ]
   }
 }
