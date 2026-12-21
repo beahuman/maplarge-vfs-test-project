@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "name": "Hormuz_TSS_Corridor",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "lane": "Inbound TSS",
+        "risk": "elevated"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              56.2,
+              26.35
+            ],
+            [
+              56.55,
+              26.35
+            ],
+            [
+              56.55,
+              26.52
+            ],
+            [
+              56.2,
+              26.52
+            ],
+            [
+              56.2,
+              26.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": "477991200",
+        "vessel": "MT Gulf Horizon",
+        "sog_kn": 14.1
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            56.14,
+            26.28
+          ],
+          [
+            56.34,
+            26.4
+          ],
+          [
+            56.58,
+            26.49
+          ]
+        ]
+      }
+    }
+  ]
+}

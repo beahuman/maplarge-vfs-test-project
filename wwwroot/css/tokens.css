@@ -1,0 +1,232 @@
+/* ==========================================================================
+   human design system | core — Exported Semantic, Typography & Shape Tokens
+   Source: HDS Core (VvLVsFxE2CSrmoYeDZcny0)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Aktiv Grotesk";
+  src: url("/fonts/AktivGrotesk-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aktiv Grotesk";
+  src: url("/fonts/AktivGrotesk-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aktiv Grotesk";
+  src: url("/fonts/AktivGrotesk-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aktiv Grotesk";
+  src: url("/fonts/AktivGrotesk-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Calvert MT Std";
+  src: url("/fonts/CalvertMTStd-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-family-primary: "Calvert MT Std", Georgia, serif;
+  --font-family-secondary: "Aktiv Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Default Dark Mode (HDS 01 Semantic — Dark) */
+  --surface-canvas: #0b0f12;
+  --surface-default: #101315;
+  --surface-secondary: #181a1b;
+  --surface-tertiary: #222629;
+  --surface-elevated: #2a2e32;
+  --surface-sunken: #081014;
+  --surface-glass: rgba(8, 16, 20, 0.8);
+  --surface-glass-elevated: rgba(8, 16, 20, 0.9);
+  --surface-overlay-scrim: rgba(8, 16, 20, 0.7);
+  --surface-inverse: #f9fdff;
+  --surface-disabled: #2a2e32;
+  --surface-hover: #14171a;
+  --surface-selected: rgba(0, 148, 217, 0.2);
+  --surface-active: rgba(0, 148, 217, 0.3);
+
+  --content-on-canvas: #f5fcff;
+  --content-primary: #f5fcff;
+  --content-secondary: #b8bec2;
+  --content-tertiary: #939698;
+  --content-disabled: #696c6e;
+  --content-placeholder: #939698;
+  --content-inverse: #081014;
+  --content-accent: #fff200;
+  --content-accent-subtle: #7dc8ec;
+  --content-on-interactive-primary: #f9fdff;
+  --content-on-interactive-secondary: #f9fdff;
+  --content-on-interactive-priority: #081014;
+  --content-on-status-success: #081014;
+  --content-on-status-warning: #081014;
+  --content-on-status-danger: #ffffff;
+  --content-on-status-info: #ffffff;
+
+  --interactive-primary-default: #0094d9;
+  --interactive-primary-hover: #0080bc;
+  --interactive-primary-active: #006c9e;
+  --interactive-secondary-default: #005881;
+  --interactive-secondary-hover: #0080bc;
+  --interactive-secondary-active: #0b394e;
+  --interactive-priority-default: #fff200;
+  --interactive-priority-hover: #fcf999;
+  --interactive-priority-active: #b5ae05;
+  --interactive-ghost-hover: rgba(255, 255, 255, 0.1);
+  --interactive-ghost-active: rgba(255, 255, 255, 0.2);
+  --interactive-disabled: #2a2e32;
+  --interactive-danger-default: #dc2626;
+  --interactive-danger-hover: #b91c1c;
+  --interactive-danger-active: #991b1b;
+
+  --border-subtle: #2a2e32;
+  --border-default: #4f5152;
+  --border-strong: #939698;
+  --border-interactive: #0094d9;
+  --border-focus-ring: #fff200;
+  --border-accent: #fff200;
+  --border-priority: #fff200;
+  --border-disabled: #2a2e32;
+  --border-inverse: #f9fdff;
+
+  --status-success-surface: #22c55e;
+  --status-success-surface-subtle: #052e16;
+  --status-success-content: #86efac;
+  --status-success-border: #22c55e;
+  --status-warning-surface: #fff200;
+  --status-warning-surface-subtle: #451a03;
+  --status-warning-content: #fcf999;
+  --status-warning-border: #fff200;
+  --status-danger-surface: #ef4444;
+  --status-danger-surface-subtle: #450a0a;
+  --status-danger-content: #fca5a5;
+  --status-danger-border: #ef4444;
+  --status-info-surface: #4094f7;
+  --status-info-surface-subtle: #172554;
+  --status-info-content: #93c5fd;
+  --status-info-border: #4094f7;
+
+  --viz-cyan: #0094d9;
+  --viz-yellow: #fff200;
+  --viz-green: #22c55e;
+  --viz-violet: #866ae0;
+  --viz-blue: #4094f7;
+  --viz-orange: #f97316;
+  --viz-magenta: #db2777;
+
+  /* Default Shape: Semi-rounded (HDS 06 Shape) */
+  --radius-none: 0px;
+  --radius-2xs: 2px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 999px;
+
+  --shape-button: 6px;
+  --shape-button-pill: 48px;
+  --shape-input: 8px;
+  --shape-badge: 4px;
+  --shape-chip: 8px;
+  --shape-checkbox: 4px;
+  --shape-card: 8px;
+  --shape-modal: 12px;
+  --shape-popover: 8px;
+  --shape-tooltip: 6px;
+  --shape-image: 8px;
+}
+
+[data-theme="light"] {
+  --surface-canvas: #f9fdff;
+  --surface-default: #ffffff;
+  --surface-secondary: #f1f5f7;
+  --surface-tertiary: #e1e4e6;
+  --surface-elevated: #ffffff;
+  --surface-sunken: #f1f5f7;
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-glass-elevated: rgba(255, 255, 255, 0.94);
+  --surface-overlay-scrim: rgba(8, 16, 20, 0.5);
+  --surface-inverse: #081014;
+  --surface-disabled: #ccd1d4;
+  --surface-hover: #f1f5f7;
+  --surface-selected: rgba(0, 148, 217, 0.1);
+  --surface-active: rgba(0, 148, 217, 0.2);
+
+  --content-on-canvas: #081014;
+  --content-primary: #081014;
+  --content-secondary: #4f5152;
+  --content-tertiary: #696c6e;
+  --content-disabled: #b8bec2;
+  --content-placeholder: #696c6e;
+  --content-inverse: #f9fdff;
+  --content-accent: #005881;
+  --content-accent-subtle: #0094d9;
+
+  --interactive-secondary-hover: #0b394e;
+  --interactive-ghost-hover: rgba(8, 16, 20, 0.1);
+  --interactive-ghost-active: rgba(8, 16, 20, 0.2);
+  --interactive-disabled: #ccd1d4;
+
+  --border-subtle: #e1e4e6;
+  --border-default: #b8bec2;
+  --border-strong: #696c6e;
+  --border-focus-ring: #0094d9;
+  --border-accent: #005881;
+  --border-priority: #b5ae05;
+  --border-disabled: #ccd1d4;
+  --border-inverse: #081014;
+
+  --status-success-surface-subtle: #f0fdf4;
+  --status-success-content: #15803d;
+  --status-warning-surface-subtle: #fefee8;
+  --status-warning-content: #854d0e;
+  --status-warning-border: #ca8a04;
+  --status-danger-surface-subtle: #fef2f2;
+  --status-danger-content: #b91c1c;
+  --status-info-surface-subtle: #eff6ff;
+  --status-info-content: #1d4ed8;
+}
+
+[data-shape="rounded"] {
+  --shape-button: 999px;
+  --shape-button-pill: 999px;
+  --shape-input: 16px;
+  --shape-badge: 999px;
+  --shape-chip: 999px;
+  --shape-checkbox: 6px;
+  --shape-card: 24px;
+  --shape-modal: 24px;
+  --shape-popover: 16px;
+  --shape-tooltip: 12px;
+  --shape-image: 20px;
+}
+
+[data-shape="sharp"] {
+  --shape-button: 0px;
+  --shape-button-pill: 0px;
+  --shape-input: 0px;
+  --shape-badge: 0px;
+  --shape-chip: 0px;
+  --shape-checkbox: 0px;
+  --shape-card: 0px;
+  --shape-modal: 0px;
+  --shape-popover: 0px;
+  --shape-tooltip: 0px;
+  --shape-image: 0px;
+}

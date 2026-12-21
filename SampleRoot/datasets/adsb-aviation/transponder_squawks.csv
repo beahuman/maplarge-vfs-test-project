@@ -1,0 +1,3 @@
+icao24,callsign,squawk,alt_ft,ground_kts,lat,lon,timestamp_utc
+a4e219,AAL412,1200,34000,468,39.65,-75.50,2026-12-15T14:22:00Z
+ae0912,PAT804,4412,22000,340,37.90,-76.60,2026-12-15T14:25:10Z

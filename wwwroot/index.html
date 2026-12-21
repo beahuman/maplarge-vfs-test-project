@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-shape="semi-rounded">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MapLarge Host-Adaptive VFS</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- Interactive Mock Host Environment (Raptor Geo-Intelligence / Data Studio) -->
+  <div id="host-root" class="host-root"></div>
+
+  <!-- Floating VFS Modal Shell (24px inset over active Host Viewport) -->
+  <div id="vfs-backdrop" class="vfs-backdrop hidden" role="presentation">
+    <section id="vfs-shell" class="vfs-shell" role="dialog" aria-modal="true" aria-label="MapLarge Virtual File System">
+      <!-- Top Header: Brand + 4-Tab Modality Switcher + Theme/Shape + Close -->
+      <header class="vfs-header">
+        <div class="vfs-header-left">
+          <div class="vfs-brand">
+            <span class="vfs-brand-mark" id="vfs-brand-icon"></span>
+            <span class="vfs-brand-title">MapLarge VFS</span>
+            <span class="vfs-host-badge" id="vfs-host-badge">Host: Raptor</span>
+          </div>
+        </div>
+
+        <nav class="vfs-tabs" role="tablist" aria-label="VFS Modalities">
+          <button class="vfs-tab" data-mode="dialog" role="tab" aria-selected="false">
+            <span class="tab-ic" data-icon="table"></span>
+            <span>Dialog Table</span>
+          </button>
+          <button class="vfs-tab" data-mode="spatial" role="tab" aria-selected="false">
+            <span class="tab-ic" data-icon="mapPin"></span>
+            <span>Geo-Temporal</span>
+          </button>
+          <button class="vfs-tab" data-mode="galaxy" role="tab" aria-selected="false">
+            <span class="tab-ic" data-icon="graph"></span>
+            <span>Semantic Galaxy</span>
+          </button>
+          <button class="vfs-tab" data-mode="ultra" role="tab" aria-selected="false">
+            <span class="tab-ic" data-icon="sparkle"></span>
+            <span>Mappy Ultra</span>
+          </button>
+        </nav>
+
+        <div class="vfs-header-right">
+          <div class="vfs-controls-group">
+            <select id="shape-select" class="hds-select" aria-label="HDS Shape Mode" title="HDS 06 Shape Mode">
+              <option value="semi-rounded">Semi-rounded</option>
+              <option value="rounded">Rounded</option>
+              <option value="sharp">Sharp</option>
+            </select>
+            <button id="theme-toggle" class="hds-btn hds-btn-outline hds-btn-sm" type="button" title="Toggle Dark / Light Mode">
+              <span data-icon="sun"></span>
+              <span id="theme-label">Light</span>
+            </button>
+            <button id="vfs-close-btn" class="hds-btn hds-btn-ghost hds-btn-icon" type="button" aria-label="Return to Host" title="Close VFS (Esc)">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active Modality Viewport -->
+      <main id="vfs-stage" class="vfs-stage"></main>
+
+      <!-- Drag-and-Drop Upload Overlay -->
+      <div id="vfs-dropzone" class="vfs-dropzone hidden">
+        <div class="vfs-dropzone-card">
+          <span class="dropzone-ic" data-icon="upload"></span>
+          <h3>Drop files to upload</h3>
+          <p id="dropzone-target-path">Target: Home</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- System Modals (Onboarding, Delete Confirm, Move/Copy Picker, Rename, New Folder, Preview) -->
+  <div id="modal-root" class="modal-root hidden"></div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

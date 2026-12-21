@@ -1,0 +1,4 @@
+PMTILES_V3_STUB
+minzoom: 2
+maxzoom: 12
+layer: h3_vessel_density

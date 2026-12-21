@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "Garden_City_Terminal_Boundary",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "port": "Port of Savannah",
+        "berths": 9
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -81.14,
+              32.12
+            ],
+            [
+              -81.08,
+              32.12
+            ],
+            [
+              -81.08,
+              32.16
+            ],
+            [
+              -81.14,
+              32.16
+            ],
+            [
+              -81.14,
+              32.12
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

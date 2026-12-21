@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "platform_id": "GOM-441",
+        "operator": "Deepwater Alpha"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -90.42,
+          28.18
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "platform_id": "GOM-812",
+        "operator": "Mars Basin"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.22,
+          28.16
+        ]
+      }
+    }
+  ]
+}

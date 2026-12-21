@@ -1,0 +1,18 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "note": "Pier 12 Field Observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.31,
+          36.87
+        ]
+      }
+    }
+  ]
+}

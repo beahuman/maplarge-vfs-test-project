@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "name": "Panama_Canal_Queue",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "anchorage": "Pacific Approach",
+        "queued_vessels": 34
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.56,
+          8.91
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "anchorage": "Gatun Locks"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.92,
+          9.27
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "pipeline": "MapLarge-Stream-Ingest-v3",
+  "partitionBy": [
+    "ingest_date",
+    "h3_res4"
+  ],
+  "crs": "EPSG:4326",
+  "dedupKey": [
+    "mmsi",
+    "timestamp_utc"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "sceneId": "S1A_IW_GRDH_1SDV_20261219T021411",
+  "platform": "Sentinel-1A",
+  "polarization": "VV+VH",
+  "resolutionMeters": 10,
+  "bbox": [
+    56.05,
+    26.1,
+    56.8,
+    26.7
+  ],
+  "detectedVessels": 47,
+  "aisMatched": 41,
+  "unmatchedDarkTargets": 6,
+  "cogTilePath": "datasets/sar-imagery/hormuz_cog_pyramid.tif"
+}

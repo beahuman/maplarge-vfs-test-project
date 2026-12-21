@@ -1,0 +1,6 @@
+{
+  "crs": "EPSG:4326",
+  "refreshIntervalSec": 15,
+  "active": true,
+  "provider": "MapLarge-AIS-Edge"
+}

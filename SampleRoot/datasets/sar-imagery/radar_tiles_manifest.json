@@ -1,0 +1,15 @@
+{
+  "tilePyramid": "WebMercatorQuad",
+  "zoomLevels": [
+    4,
+    16
+  ],
+  "format": "image/webp",
+  "bands": [
+    "VV",
+    "VH",
+    "Ratio"
+  ],
+  "shards": 128,
+  "totalTileCount": 41920
+}

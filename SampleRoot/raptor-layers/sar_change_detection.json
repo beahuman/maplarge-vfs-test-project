@@ -1,0 +1,7 @@
+{
+  "layerId": "raptor-sar-change",
+  "title": "Sentinel-1 SAR Vessel Change Detection",
+  "renderer": "COG-TileOverlay",
+  "opacity": 0.78,
+  "thresholdDb": -11.5
+}

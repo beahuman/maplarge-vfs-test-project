@@ -1,0 +1,6 @@
+mmsi,vessel_name,imo,type,flag,dwt_tonnes,last_port,status,lat,lon
+367123450,MV Atlantic,9481201,Container,US,42500,USORF,Underway,36.8508,-76.2859
+368004120,USNS Supply,8819204,Logistics,US,48800,USORF,Moored,36.9210,-76.3301
+477991200,MT Gulf Horizon,9510033,Tanker,HK,115000,AEFJR,Underway,26.4012,56.3410
+353136000,MSC Savannah,9720441,Container,PA,98200,USSAV,Berthed,32.1340,-81.1120
+636019821,MV Horizon Star,9601188,Bulk,LR,76400,PAPTY,Anchored,8.9120,-79.5610

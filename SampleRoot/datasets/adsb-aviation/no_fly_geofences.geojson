@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "DC SFRA Core",
+        "ceiling_ft": 18000
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -77.12,
+              38.82
+            ],
+            [
+              -76.92,
+              38.82
+            ],
+            [
+              -76.92,
+              38.96
+            ],
+            [
+              -77.12,
+              38.96
+            ],
+            [
+              -77.12,
+              38.82
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

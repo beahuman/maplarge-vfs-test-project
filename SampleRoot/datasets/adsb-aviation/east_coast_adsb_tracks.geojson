@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "name": "East_Coast_ADSB_Corridor",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "callsign": "AAL412",
+        "alt_ft": 34000,
+        "kts": 468
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -77.04,
+            38.85
+          ],
+          [
+            -75.5,
+            39.65
+          ],
+          [
+            -73.98,
+            40.64
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "callsign": "PAT804",
+        "alt_ft": 22000,
+        "kts": 340
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.29,
+            36.85
+          ],
+          [
+            -76.6,
+            37.9
+          ],
+          [
+            -77.03,
+            38.89
+          ]
+        ]
+      }
+    }
+  ]
+}

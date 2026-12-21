@@ -1,0 +1,4 @@
+event_id,mmsi,gap_hours,last_lat,last_lon,reappear_lat,reappear_lon,confidence
+ANOM-901,422019400,14.5,26.41,56.29,26.55,56.61,0.93
+ANOM-902,616002811,9.2,26.18,56.44,26.22,56.80,0.87
+ANOM-903,312904112,21.0,25.99,56.11,26.38,56.51,0.96

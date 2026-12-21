@@ -1,0 +1,4 @@
+PARQUET_MAGIC_PAR1_STUB
+schema: { mmsi: int64, ts: timestamp[ms], geom: WKBPoint(EPSG:4326), sog: float32, h3_res7: uint64 }
+rows: 14820910
+compression: ZSTD

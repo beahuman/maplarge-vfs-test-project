@@ -1,0 +1,619 @@
+{
+  "datasets/ais-maritime/norfolk_terminal_ais.geojson": {
+    "bbox": [
+      -76.42,
+      36.8,
+      -76.22,
+      36.96
+    ],
+    "ingestedUtc": "2026-12-20T12:00:00.000Z",
+    "tags": [
+      "ais",
+      "maritime",
+      "norfolk",
+      "raptor-layer"
+    ],
+    "cluster": "maritime",
+    "hub": 95,
+    "links": [
+      "raptor-layers/maritime_corridor_watch.json",
+      "datasets/ais-maritime/vessel_manifest_q4.csv",
+      "missions/atlantic_port_watch.md"
+    ]
+  },
+  "datasets/ais-maritime/strait_hormuz_chokepoint.geojson": {
+    "bbox": [
+      56.1,
+      26.15,
+      56.65,
+      26.62
+    ],
+    "ingestedUtc": "2026-12-19T12:00:00.000Z",
+    "tags": [
+      "ais",
+      "maritime",
+      "chokepoint",
+      "centcom"
+    ],
+    "cluster": "maritime",
+    "hub": 88,
+    "links": [
+      "datasets/sar-imagery/hormuz_sentinel1_sar_pass.json",
+      "missions/hormuz_transit_brief.md",
+      "raptor-layers/maritime_corridor_watch.json"
+    ]
+  },
+  "datasets/ais-maritime/savannah_port_boundaries.geojson": {
+    "bbox": [
+      -81.16,
+      32.04,
+      -80.84,
+      32.18
+    ],
+    "ingestedUtc": "2026-12-17T12:00:00.000Z",
+    "tags": [
+      "ais",
+      "port",
+      "savannah",
+      "geojson"
+    ],
+    "cluster": "maritime",
+    "hub": 76,
+    "links": [
+      "datasets/ais-maritime/vessel_manifest_q4.csv",
+      "configs/maplarge_tile_server.json"
+    ]
+  },
+  "datasets/ais-maritime/panama_canal_anchorage.geojson": {
+    "bbox": [
+      -79.96,
+      8.85,
+      -79.48,
+      9.42
+    ],
+    "ingestedUtc": "2026-12-14T12:00:00.000Z",
+    "tags": [
+      "ais",
+      "maritime",
+      "panama",
+      "queue"
+    ],
+    "cluster": "maritime",
+    "hub": 64,
+    "links": [
+      "datasets/ais-maritime/vessel_manifest_q4.csv"
+    ]
+  },
+  "datasets/ais-maritime/vessel_manifest_q4.csv": {
+    "bbox": [
+      -81.2,
+      8.8,
+      -76.1,
+      37
+    ],
+    "ingestedUtc": "2026-12-18T12:00:00.000Z",
+    "tags": [
+      "ais",
+      "csv",
+      "manifest",
+      "q4"
+    ],
+    "cluster": "maritime",
+    "hub": 84,
+    "links": [
+      "datasets/ais-maritime/norfolk_terminal_ais.geojson",
+      "datasets/ais-maritime/savannah_port_boundaries.geojson",
+      "datasets/geoparquet/global_ais_2026_12.parquet"
+    ]
+  },
+  "datasets/ais-maritime/dark_fleet_anomalies.csv": {
+    "bbox": [
+      55.8,
+      25.9,
+      57.1,
+      26.8
+    ],
+    "ingestedUtc": "2026-12-16T12:00:00.000Z",
+    "tags": [
+      "ais",
+      "anomaly",
+      "spoofing",
+      "dark-fleet"
+    ],
+    "cluster": "maritime",
+    "hub": 79,
+    "links": [
+      "datasets/ais-maritime/strait_hormuz_chokepoint.geojson",
+      "skills/ais_anomaly_detector/SKILL.md"
+    ]
+  },
+  "datasets/adsb-aviation/east_coast_adsb_tracks.geojson": {
+    "bbox": [
+      -77.5,
+      36.4,
+      -73.8,
+      40.9
+    ],
+    "ingestedUtc": "2026-12-20T12:00:00.000Z",
+    "tags": [
+      "adsb",
+      "aviation",
+      "tracks",
+      "raptor-layer"
+    ],
+    "cluster": "aviation",
+    "hub": 82,
+    "links": [
+      "raptor-layers/adsb_air_corridor.json",
+      "datasets/adsb-aviation/transponder_squawks.csv"
+    ]
+  },
+  "datasets/adsb-aviation/transponder_squawks.csv": {
+    "bbox": [
+      -77.5,
+      36.4,
+      -73.8,
+      40.9
+    ],
+    "ingestedUtc": "2026-12-15T12:00:00.000Z",
+    "tags": [
+      "adsb",
+      "csv",
+      "aviation"
+    ],
+    "cluster": "aviation",
+    "hub": 61,
+    "links": [
+      "datasets/adsb-aviation/east_coast_adsb_tracks.geojson"
+    ]
+  },
+  "datasets/adsb-aviation/no_fly_geofences.geojson": {
+    "bbox": [
+      -77.2,
+      38.75,
+      -76.85,
+      39.02
+    ],
+    "ingestedUtc": "2026-12-12T12:00:00.000Z",
+    "tags": [
+      "adsb",
+      "geofence",
+      "tfr",
+      "dc"
+    ],
+    "cluster": "aviation",
+    "hub": 67,
+    "links": [
+      "raptor-layers/adsb_air_corridor.json"
+    ]
+  },
+  "datasets/sar-imagery/hormuz_sentinel1_sar_pass.json": {
+    "bbox": [
+      56.05,
+      26.1,
+      56.8,
+      26.7
+    ],
+    "ingestedUtc": "2026-12-19T12:00:00.000Z",
+    "tags": [
+      "sar",
+      "sentinel1",
+      "imagery",
+      "hormuz"
+    ],
+    "cluster": "sar",
+    "hub": 86,
+    "links": [
+      "datasets/ais-maritime/strait_hormuz_chokepoint.geojson",
+      "datasets/sar-imagery/radar_tiles_manifest.json",
+      "missions/hormuz_transit_brief.md"
+    ]
+  },
+  "datasets/sar-imagery/radar_tiles_manifest.json": {
+    "bbox": [
+      -81.5,
+      24,
+      57,
+      40
+    ],
+    "ingestedUtc": "2026-12-18T12:00:00.000Z",
+    "tags": [
+      "sar",
+      "radar",
+      "tiles",
+      "cog"
+    ],
+    "cluster": "sar",
+    "hub": 77,
+    "links": [
+      "configs/maplarge_tile_server.json",
+      "datasets/sar-imagery/hormuz_sentinel1_sar_pass.json"
+    ]
+  },
+  "datasets/sar-imagery/hormuz_cog_pyramid.tif": {
+    "bbox": [
+      56.05,
+      26.1,
+      56.8,
+      26.7
+    ],
+    "ingestedUtc": "2026-12-19T12:00:00.000Z",
+    "tags": [
+      "sar",
+      "geotiff",
+      "cog"
+    ],
+    "cluster": "sar",
+    "hub": 52,
+    "links": [
+      "datasets/sar-imagery/hormuz_sentinel1_sar_pass.json"
+    ]
+  },
+  "datasets/sar-imagery/gulf_offshore_rigs.geojson": {
+    "bbox": [
+      -93.8,
+      27.6,
+      -88.2,
+      29.4
+    ],
+    "ingestedUtc": "2026-12-10T12:00:00.000Z",
+    "tags": [
+      "sar",
+      "offshore",
+      "gulf",
+      "geojson"
+    ],
+    "cluster": "sar",
+    "hub": 59,
+    "links": [
+      "datasets/sar-imagery/radar_tiles_manifest.json"
+    ]
+  },
+  "datasets/geoparquet/global_ais_2026_12.parquet": {
+    "bbox": [
+      -180,
+      -75,
+      180,
+      82
+    ],
+    "ingestedUtc": "2026-12-20T12:00:00.000Z",
+    "tags": [
+      "geoparquet",
+      "ais",
+      "bigdata",
+      "maplarge-ingest"
+    ],
+    "cluster": "geoparquet",
+    "hub": 91,
+    "links": [
+      "datasets/ais-maritime/vessel_manifest_q4.csv",
+      "configs/ingest_pipeline_schema.json",
+      "skills/geoparquet_partitioner/SKILL.md"
+    ]
+  },
+  "datasets/geoparquet/north_sea_windfarms.parquet": {
+    "bbox": [
+      1.2,
+      51.8,
+      6.8,
+      56.4
+    ],
+    "ingestedUtc": "2026-12-13T12:00:00.000Z",
+    "tags": [
+      "geoparquet",
+      "windfarm",
+      "north-sea"
+    ],
+    "cluster": "geoparquet",
+    "hub": 58,
+    "links": [
+      "configs/ingest_pipeline_schema.json"
+    ]
+  },
+  "datasets/geoparquet/h3_density_grid_res6.pmtiles": {
+    "bbox": [
+      -95,
+      24,
+      -70,
+      45
+    ],
+    "ingestedUtc": "2026-12-15T12:00:00.000Z",
+    "tags": [
+      "pmtiles",
+      "h3",
+      "vector-tiles"
+    ],
+    "cluster": "geoparquet",
+    "hub": 72,
+    "links": [
+      "raptor-layers/maritime_corridor_watch.json",
+      "configs/maplarge_tile_server.json"
+    ]
+  },
+  "raptor-layers/maritime_corridor_watch.json": {
+    "bbox": [
+      -81.2,
+      26,
+      56.8,
+      37
+    ],
+    "ingestedUtc": "2026-12-20T12:00:00.000Z",
+    "tags": [
+      "raptor",
+      "layer",
+      "maritime"
+    ],
+    "cluster": "raptor",
+    "hub": 94,
+    "links": [
+      "datasets/ais-maritime/norfolk_terminal_ais.geojson",
+      "datasets/ais-maritime/strait_hormuz_chokepoint.geojson",
+      "datasets/geoparquet/h3_density_grid_res6.pmtiles",
+      "configs/raptor_workspace_default.json"
+    ]
+  },
+  "raptor-layers/adsb_air_corridor.json": {
+    "bbox": [
+      -77.5,
+      36.4,
+      -73.8,
+      40.9
+    ],
+    "ingestedUtc": "2026-12-17T12:00:00.000Z",
+    "tags": [
+      "raptor",
+      "layer",
+      "adsb"
+    ],
+    "cluster": "raptor",
+    "hub": 74,
+    "links": [
+      "datasets/adsb-aviation/east_coast_adsb_tracks.geojson",
+      "datasets/adsb-aviation/no_fly_geofences.geojson",
+      "configs/raptor_workspace_default.json"
+    ]
+  },
+  "raptor-layers/sar_change_detection.json": {
+    "bbox": [
+      56.05,
+      26.1,
+      56.8,
+      26.7
+    ],
+    "ingestedUtc": "2026-12-16T12:00:00.000Z",
+    "tags": [
+      "raptor",
+      "layer",
+      "sar"
+    ],
+    "cluster": "raptor",
+    "hub": 70,
+    "links": [
+      "datasets/sar-imagery/hormuz_sentinel1_sar_pass.json",
+      "configs/raptor_workspace_default.json"
+    ]
+  },
+  "configs/raptor_workspace_default.json": {
+    "bbox": [
+      -82,
+      24,
+      58,
+      42
+    ],
+    "ingestedUtc": "2026-12-19T12:00:00.000Z",
+    "tags": [
+      "config",
+      "raptor",
+      "workspace"
+    ],
+    "cluster": "configs",
+    "hub": 89,
+    "links": [
+      "raptor-layers/maritime_corridor_watch.json",
+      "raptor-layers/adsb_air_corridor.json",
+      "raptor-layers/sar_change_detection.json",
+      "configs/maplarge_tile_server.json"
+    ]
+  },
+  "configs/maplarge_tile_server.json": {
+    "bbox": [
+      -180,
+      -85,
+      180,
+      85
+    ],
+    "ingestedUtc": "2026-12-11T12:00:00.000Z",
+    "tags": [
+      "config",
+      "tiles",
+      "maplarge"
+    ],
+    "cluster": "configs",
+    "hub": 75,
+    "links": [
+      "datasets/sar-imagery/radar_tiles_manifest.json",
+      "datasets/geoparquet/h3_density_grid_res6.pmtiles"
+    ]
+  },
+  "configs/ingest_pipeline_schema.json": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-09T12:00:00.000Z",
+    "tags": [
+      "config",
+      "ingest",
+      "schema"
+    ],
+    "cluster": "configs",
+    "hub": 73,
+    "links": [
+      "datasets/geoparquet/global_ais_2026_12.parquet",
+      "datasets/geoparquet/north_sea_windfarms.parquet"
+    ]
+  },
+  "configs/sensor_config.json": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-07T12:00:00.000Z",
+    "tags": [
+      "config",
+      "sensor"
+    ],
+    "cluster": "configs",
+    "hub": 55,
+    "links": [
+      "datasets/ais-maritime/norfolk_terminal_ais.geojson"
+    ]
+  },
+  "missions/atlantic_port_watch.md": {
+    "bbox": [
+      -81.2,
+      32,
+      -76.2,
+      37
+    ],
+    "ingestedUtc": "2026-12-20T12:00:00.000Z",
+    "tags": [
+      "mission",
+      "brief",
+      "atlantic"
+    ],
+    "cluster": "missions",
+    "hub": 80,
+    "links": [
+      "datasets/ais-maritime/norfolk_terminal_ais.geojson",
+      "datasets/ais-maritime/savannah_port_boundaries.geojson",
+      "raptor-layers/maritime_corridor_watch.json"
+    ]
+  },
+  "missions/hormuz_transit_brief.md": {
+    "bbox": [
+      56,
+      26.1,
+      56.8,
+      26.7
+    ],
+    "ingestedUtc": "2026-12-19T12:00:00.000Z",
+    "tags": [
+      "mission",
+      "brief",
+      "hormuz"
+    ],
+    "cluster": "missions",
+    "hub": 83,
+    "links": [
+      "datasets/ais-maritime/strait_hormuz_chokepoint.geojson",
+      "datasets/sar-imagery/hormuz_sentinel1_sar_pass.json",
+      "skills/ais_anomaly_detector/SKILL.md"
+    ]
+  },
+  "missions/vfs_architecture_notes.md": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-05T12:00:00.000Z",
+    "tags": [
+      "mission",
+      "architecture",
+      "vfs"
+    ],
+    "cluster": "missions",
+    "hub": 65,
+    "links": [
+      "configs/raptor_workspace_default.json"
+    ]
+  },
+  "skills/ais_anomaly_detector/SKILL.md": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-18T12:00:00.000Z",
+    "tags": [
+      "skill",
+      "agent",
+      "ais"
+    ],
+    "cluster": "skills",
+    "hub": 78,
+    "links": [
+      "datasets/ais-maritime/dark_fleet_anomalies.csv",
+      "missions/hormuz_transit_brief.md"
+    ]
+  },
+  "skills/geoparquet_partitioner/SKILL.md": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-16T12:00:00.000Z",
+    "tags": [
+      "skill",
+      "agent",
+      "geoparquet"
+    ],
+    "cluster": "skills",
+    "hub": 71,
+    "links": [
+      "datasets/geoparquet/global_ais_2026_12.parquet",
+      "configs/ingest_pipeline_schema.json"
+    ]
+  },
+  "skills/raptor_layer_publisher/SKILL.md": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-15T12:00:00.000Z",
+    "tags": [
+      "skill",
+      "agent",
+      "raptor"
+    ],
+    "cluster": "skills",
+    "hub": 69,
+    "links": [
+      "raptor-layers/maritime_corridor_watch.json",
+      "configs/raptor_workspace_default.json"
+    ]
+  },
+  "uploads/field_recon_upload.geojson": {
+    "bbox": [
+      -76.35,
+      36.84,
+      -76.26,
+      36.9
+    ],
+    "ingestedUtc": "2026-12-21T12:00:00.000Z",
+    "tags": [
+      "upload",
+      "geojson",
+      "field"
+    ],
+    "cluster": "maritime",
+    "hub": 48,
+    "links": [
+      "datasets/ais-maritime/norfolk_terminal_ais.geojson"
+    ]
+  },
+  "archive/legacy_q3_ais_summary.csv": {
+    "bbox": [
+      -81.2,
+      32,
+      -76.2,
+      37
+    ],
+    "ingestedUtc": "2026-11-26T12:00:00.000Z",
+    "tags": [
+      "archive",
+      "csv",
+      "q3"
+    ],
+    "cluster": "maritime",
+    "hub": 42,
+    "links": [
+      "datasets/ais-maritime/vessel_manifest_q4.csv"
+    ]
+  },
+  "README.txt": {
+    "bbox": null,
+    "ingestedUtc": "2026-12-03T12:00:00.000Z",
+    "tags": [
+      "readme",
+      "root"
+    ],
+    "cluster": "configs",
+    "hub": 60,
+    "links": [
+      "missions/vfs_architecture_notes.md",
+      "configs/raptor_workspace_default.json"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layerId": "raptor-maritime-watch",
+  "title": "Maritime Corridor & Dark Target Watch",
+  "renderer": "WebGL2-PointCluster",
+  "sources": [
+    "datasets/ais-maritime/norfolk_terminal_ais.geojson",
+    "datasets/ais-maritime/strait_hormuz_chokepoint.geojson"
+  ],
+  "style": {
+    "stroke": "#0094d9",
+    "highlight": "#fff200",
+    "clusterRadiusPx": 28
+  }
+}

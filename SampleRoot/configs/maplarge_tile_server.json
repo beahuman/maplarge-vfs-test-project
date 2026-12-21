@@ -1,0 +1,12 @@
+{
+  "serverMode": "DistributedTileCache",
+  "maxConcurrentQueries": 64,
+  "cacheTtlSec": 300,
+  "supportedFormats": [
+    "mvt",
+    "geojson",
+    "geoparquet",
+    "cog",
+    "pmtiles"
+  ]
+}

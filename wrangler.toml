@@ -1,0 +1,7 @@
+name = "maplarge-vfs-test-project"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./wwwroot"
+binding = "ASSETS"

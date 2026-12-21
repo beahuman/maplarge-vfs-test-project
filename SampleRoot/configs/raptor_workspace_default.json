@@ -1,0 +1,13 @@
+{
+  "workspace": "Raptor Geo-Intelligence Default",
+  "basemap": "maplarge-dark-tactical-v4",
+  "defaultCenter": [
+    -76.3,
+    36.88
+  ],
+  "defaultZoom": 9,
+  "activeLayers": [
+    "raptor-maritime-watch",
+    "raptor-adsb-corridor"
+  ]
+}

@@ -1,0 +1,3 @@
+PARQUET_MAGIC_PAR1_STUB
+schema: { turbine_id: string, capacity_mw: float32, geom: WKBPoint(EPSG:4326) }
+rows: 8420

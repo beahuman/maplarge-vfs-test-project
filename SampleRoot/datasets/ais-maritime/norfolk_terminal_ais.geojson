@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "name": "Norfolk_Terminal_AIS_Tracks",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": "367123450",
+        "vessel": "MV Atlantic",
+        "sog_kn": 11.4,
+        "cog": 142
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.4,
+            36.94
+          ],
+          [
+            -76.34,
+            36.9
+          ],
+          [
+            -76.29,
+            36.85
+          ],
+          [
+            -76.24,
+            36.82
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": "368004120",
+        "vessel": "USNS Supply",
+        "sog_kn": 0.2,
+        "status": "Moored"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.33,
+          36.92
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone": "Craney Island Anchorage"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.38,
+              36.88
+            ],
+            [
+              -76.34,
+              36.88
+            ],
+            [
+              -76.34,
+              36.91
+            ],
+            [
+              -76.38,
+              36.91
+            ],
+            [
+              -76.38,
+              36.88
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

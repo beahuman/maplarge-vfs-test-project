@@ -1,0 +1,13 @@
+{
+  "layerId": "raptor-adsb-corridor",
+  "title": "East Coast ADS-B & SFRA Geofence",
+  "renderer": "WebGL2-LineExtrusion",
+  "sources": [
+    "datasets/adsb-aviation/east_coast_adsb_tracks.geojson",
+    "datasets/adsb-aviation/no_fly_geofences.geojson"
+  ],
+  "style": {
+    "trackColor": "#22c55e",
+    "geofenceColor": "#ef4444"
+  }
+}
