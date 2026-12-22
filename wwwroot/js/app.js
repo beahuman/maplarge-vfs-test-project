@@ -16,6 +16,13 @@ const popover = document.getElementById('vfs-launch-popover');
 const vfsLayer = document.getElementById('vfs-layer');
 const vfsStage = document.getElementById('vfs-stage');
 const dropzone = document.getElementById('vfs-dropzone');
+const bottomBar = document.getElementById('vfs-bottom-bar');
+let wasVfsOpen = false;
+
+bottomBar.addEventListener('animationend', (e) => {
+  if (e.animationName === 'vfsBarSlideIn') bottomBar.classList.remove('vfs-bar-enter');
+  if (e.animationName === 'vfsBarSlideOut') bottomBar.classList.remove('vfs-bar-exit');
+});
 
 async function renderApp() {
   const s = store.state;
@@ -30,11 +37,17 @@ async function renderApp() {
   popover.classList.toggle('hidden', !showPopover);
 
   if (!s.vfsOpen) {
+    wasVfsOpen = false;
     vfsLayer.classList.add('hidden');
     return;
   }
 
   vfsLayer.classList.remove('hidden');
+  if (!wasVfsOpen) {
+    wasVfsOpen = true;
+    bottomBar.classList.remove('vfs-bar-exit');
+    bottomBar.classList.add('vfs-bar-enter');
+  }
 
   document.getElementById('vfs-bar-path').textContent = s.path ? `/${s.path}/` : '/home/';
   const modeLabel = s.mode === 'dialog' ? 'table' : s.mode;
@@ -108,7 +121,12 @@ document.getElementById('vfs-bar-upload').addEventListener('change', async (e) =
 });
 
 document.getElementById('vfs-close-btn').addEventListener('click', () => {
-  store.set({ vfsOpen: false, popoverOpen: false });
+  bottomBar.classList.remove('vfs-bar-enter');
+  bottomBar.classList.add('vfs-bar-exit');
+  setTimeout(() => {
+    bottomBar.classList.remove('vfs-bar-exit');
+    store.set({ vfsOpen: false, popoverOpen: false });
+  }, 190);
 });
 
 window.addEventListener('keydown', (e) => {

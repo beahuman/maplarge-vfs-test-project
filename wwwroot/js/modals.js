@@ -7,7 +7,10 @@ export function showToast(message, type = 'info') {
   el.className = `toast ${type}`;
   el.textContent = message;
   stack.appendChild(el);
-  setTimeout(() => el.remove(), 3800);
+  setTimeout(() => {
+    el.classList.add('toast-exiting');
+    setTimeout(() => el.remove(), 160);
+  }, 3600);
 }
 
 export function showAttachConfirmationToast(files, onUndo) {
@@ -30,11 +33,15 @@ export function showAttachConfirmationToast(files, onUndo) {
     </div>
   `;
   document.body.appendChild(el);
+  const dismiss = () => {
+    el.classList.add('toast-exiting');
+    setTimeout(() => el.remove(), 160);
+  };
   el.querySelector('#attach-toast-undo')?.addEventListener('click', () => {
     onUndo?.();
-    el.remove();
+    dismiss();
   });
-  el.querySelector('#attach-toast-done')?.addEventListener('click', () => el.remove());
+  el.querySelector('#attach-toast-done')?.addEventListener('click', dismiss);
 }
 
 function openModal(html, wide = false) {
