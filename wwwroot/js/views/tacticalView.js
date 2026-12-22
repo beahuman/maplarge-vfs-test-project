@@ -108,14 +108,17 @@ export async function renderTacticalView(stage) {
       </aside>
 
       <!-- Center: Interactive Mission Intent Core Input -->
-      <div class="tactical-core">
-        <div class="mono" style="font-size:0.6875rem;font-weight:700;color:#fff200;">MISSION INTENT CORE</div>
+      <div class="tactical-core" id="tac-core">
+        <div id="tac-core-drag" style="display:flex;align-items:center;gap:0.375rem;">
+          <span style="color:#b8bec2;display:inline-flex;">${iconSvg('dotsVertical', 16)}</span>
+          <span class="mono" style="font-size:0.6875rem;font-weight:700;color:#fff200;">MISSION INTENT CORE</span>
+        </div>
         <div class="tactical-core-well">
           <span style="color:#fff200;display:inline-flex;flex-shrink:0;">${iconSvg('edit', 15)}</span>
-          <input class="tactical-core-input" id="tac-intent-input" value="${s.intent.replace(/"/g, '&quot;')}" aria-label="Mission Intent Core" />
+          <input class="tactical-core-input" id="tac-intent-input" value="${s.intent.replace(/"/g, '&quot;')}" placeholder="${s.intent.replace(/"/g, '&quot;')}" aria-label="Mission Intent Core" />
           <button class="hds-btn hds-btn-primary hds-btn-icon-sm" id="tac-intent-submit" type="button" title="Re-orbit datasets">${iconSvg('send', 13)}</button>
         </div>
-        <div style="font-size:0.625rem;color:#b8bec2;">Edit mission intent &amp; press Enter to re-orbit datasets</div>
+        <div style="font-size:0.625rem;color:#b8bec2;text-align:left;">Edit mission intent &amp; press Enter to re-orbit datasets</div>
       </div>
 
       <!-- Right: Stationary 338px Draggable Radial Action Lens with HDS Buttons -->
@@ -160,6 +163,15 @@ export async function renderTacticalView(stage) {
 
   makeDraggable(stage.querySelector('#tac-left-panel'), stage.querySelector('#tac-left-drag'));
   makeDraggable(stage.querySelector('#tac-right-panel'), stage.querySelector('#tac-right-drag'));
+  makeDraggable(stage.querySelector('#tac-core'), stage.querySelector('#tac-core-drag'));
+
+  const intentInp = stage.querySelector('#tac-intent-input');
+  intentInp.addEventListener('focus', () => {
+    if (intentInp.value) {
+      intentInp.placeholder = intentInp.value;
+      intentInp.value = '';
+    }
+  });
 
   stage.querySelector('#tac-back-chat').addEventListener('click', () => store.set({ ultraSubMode: 'chat' }));
 

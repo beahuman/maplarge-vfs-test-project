@@ -69,7 +69,13 @@ export function renderHost(container) {
 export function applyHostTransform() {
   const img = document.querySelector('.raptor-host-img');
   if (!img) return;
-  const { x, y, zoom } = store.state.mapCam || { x: 0, y: 0, zoom: 1 };
+  let { x, y, zoom } = store.state.mapCam || { x: 0, y: 0, zoom: 1 };
+  if (zoom <= 1) {
+    zoom = 1;
+    x = 0;
+    y = 0;
+    store.state.mapCam = { x: 0, y: 0, zoom: 1 };
+  }
   img.style.transformOrigin = 'center center';
   img.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
 }
@@ -117,8 +123,10 @@ export function attachMapPanZoom(surfaceEl, isPanEnabledFn, onTransformChange) {
     if (e.target.closest('aside, .m4-chat-modal, .m2-right-panel')) return;
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    const nextZoom = Math.max(0.85, Math.min(3.0, store.state.mapCam.zoom * factor));
-    store.state.mapCam = { ...store.state.mapCam, zoom: nextZoom };
+    const nextZoom = Math.max(1.0, Math.min(3.0, store.state.mapCam.zoom * factor));
+    store.state.mapCam = nextZoom <= 1.0
+      ? { x: 0, y: 0, zoom: 1.0 }
+      : { ...store.state.mapCam, zoom: nextZoom };
     applyHostTransform();
     onTransformChange?.();
   }, { passive: false });

@@ -201,7 +201,8 @@ export async function renderUltraView(stage) {
     applyHostTransform();
   });
   stage.querySelector('#m4-zoom-out')?.addEventListener('click', () => {
-    store.state.mapCam.zoom = Math.max(0.85, store.state.mapCam.zoom * 0.85);
+    const next = Math.max(1.0, store.state.mapCam.zoom * 0.85);
+    store.state.mapCam = next <= 1.0 ? { x: 0, y: 0, zoom: 1.0 } : { ...store.state.mapCam, zoom: next };
     applyHostTransform();
   });
   stage.querySelector('#m4-zoom-reset')?.addEventListener('click', () => {
