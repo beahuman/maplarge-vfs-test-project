@@ -9,7 +9,7 @@ export function showToast(message, type = 'info') {
   stack.appendChild(el);
   setTimeout(() => {
     el.classList.add('toast-exiting');
-    setTimeout(() => el.remove(), 160);
+    setTimeout(() => el.remove(), 240);
   }, 3600);
 }
 
@@ -35,7 +35,7 @@ export function showAttachConfirmationToast(files, onUndo) {
   document.body.appendChild(el);
   const dismiss = () => {
     el.classList.add('toast-exiting');
-    setTimeout(() => el.remove(), 160);
+    setTimeout(() => el.remove(), 240);
   };
   el.querySelector('#attach-toast-undo')?.addEventListener('click', () => {
     onUndo?.();

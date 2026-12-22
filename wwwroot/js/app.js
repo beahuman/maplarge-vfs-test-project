@@ -18,6 +18,8 @@ const vfsStage = document.getElementById('vfs-stage');
 const dropzone = document.getElementById('vfs-dropzone');
 const bottomBar = document.getElementById('vfs-bottom-bar');
 let wasVfsOpen = false;
+let lastModeKey = '';
+let modeEnterTimer = null;
 
 bottomBar.addEventListener('animationend', (e) => {
   if (e.animationName === 'vfsBarSlideIn') bottomBar.classList.remove('vfs-bar-enter');
@@ -38,15 +40,23 @@ async function renderApp() {
 
   if (!s.vfsOpen) {
     wasVfsOpen = false;
+    lastModeKey = '';
     vfsLayer.classList.add('hidden');
     return;
   }
 
   vfsLayer.classList.remove('hidden');
+  const modeKey = `${s.mode}:${s.ultraSubMode}`;
   if (!wasVfsOpen) {
     wasVfsOpen = true;
     bottomBar.classList.remove('vfs-bar-exit');
     bottomBar.classList.add('vfs-bar-enter');
+  }
+  if (modeKey !== lastModeKey) {
+    lastModeKey = modeKey;
+    vfsStage.classList.add('vfs-mode-entering');
+    clearTimeout(modeEnterTimer);
+    modeEnterTimer = setTimeout(() => vfsStage.classList.remove('vfs-mode-entering'), 420);
   }
 
   document.getElementById('vfs-bar-path').textContent = s.path ? `/${s.path}/` : '/home/';
@@ -126,7 +136,7 @@ document.getElementById('vfs-close-btn').addEventListener('click', () => {
   setTimeout(() => {
     bottomBar.classList.remove('vfs-bar-exit');
     store.set({ vfsOpen: false, popoverOpen: false });
-  }, 190);
+  }, 290);
 });
 
 window.addEventListener('keydown', (e) => {

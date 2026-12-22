@@ -52,12 +52,12 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   border: 1px solid transparent; font-size: var(--font-size-xs); font-weight: 500;
   line-height: var(--line-height-md); cursor: pointer;
   background: #101315; color: #f5fcff;
-  transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, transform 140ms var(--ease-out);
+  transition: opacity 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 200ms var(--ease-out);
   white-space: nowrap; text-decoration: none;
 }
 .hds-btn:active:not(:disabled),
 .vfs-bar-tab:active:not(:disabled),
-.vfs-rail-trigger:active:not(:disabled) { transform: scale(0.97); }
+.vfs-rail-trigger:active:not(:disabled) { transform: scale(0.985); }
 @media (hover: hover) and (pointer: fine) {
   .hds-btn:hover:not(:disabled) { opacity: 0.92; }
 }
@@ -158,7 +158,8 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   gap: var(--space-xs);
   color: #f5fcff;
   transform-origin: bottom left;
-  animation: vfsPopoverIn 180ms var(--ease-out);
+  will-change: transform, opacity;
+  animation: vfsPopoverIn 300ms var(--ease-out);
 }
 .launch-pop-head {
   height: var(--space-2xl);
@@ -254,8 +255,8 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   color: #f5fcff;
   z-index: 55;
 }
-.vfs-bottom-bar.vfs-bar-enter { animation: vfsBarSlideIn 280ms var(--ease-drawer); }
-.vfs-bottom-bar.vfs-bar-exit { animation: vfsBarSlideOut 200ms var(--ease-in-out) forwards; }
+.vfs-bottom-bar.vfs-bar-enter { will-change: transform, opacity; animation: vfsBarSlideIn 440ms var(--ease-drawer); }
+.vfs-bottom-bar.vfs-bar-exit { will-change: transform, opacity; animation: vfsBarSlideOut 300ms var(--ease-in-out) forwards; }
 .vfs-bar-left { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 .vfs-bar-grip { width: var(--space-2xl); height: var(--space-2xl); display: inline-flex; align-items: center; justify-content: center; color: #b8bec2; flex-shrink: 0; }
 .vfs-bar-title { font-family: var(--font-family-code); color: #fff200; font-weight: 700; font-size: var(--font-size-base); line-height: var(--line-height-lg); letter-spacing: 0; }
@@ -304,7 +305,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   flex-direction: column;
   overflow: hidden;
   color: #f5fcff;
-  animation: vfsSlideUpIn 220ms var(--ease-out);
+}
+#vfs-stage.vfs-mode-entering .m1-modal {
+  will-change: transform, opacity;
+  animation: vfsSlideUpIn 380ms var(--ease-drawer);
 }
 .m1-header {
   height: 2.75rem;
@@ -474,7 +478,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   background: #2a2e32;
   border: 1px solid #4f5152; border-radius: var(--shape-card); padding: var(--space-md);
   display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-sm); color: #f5fcff; overflow-y: auto; overscroll-behavior: contain;
-  animation: vfsSlideRightIn 240ms var(--ease-drawer);
+}
+#vfs-stage.vfs-mode-entering .m2-right-panel {
+  will-change: transform, opacity;
+  animation: vfsSlideRightIn 380ms var(--ease-drawer);
 }
 .m2-file-card {
   background: #222629; border: 1px solid #939698; border-radius: var(--shape-card); padding: var(--space-xs) 0.625rem;
@@ -514,7 +521,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   position: absolute; top: 1.4375rem; left: 1.4375rem; bottom: 1.4375rem; width: 21.125rem;
   background: rgba(8, 16, 20, 0.9); border: 1px solid #4f5152; border-radius: var(--shape-card);
   padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); overflow-y: auto; overscroll-behavior: contain;
-  animation: vfsSlideLeftIn 240ms var(--ease-drawer);
+}
+#vfs-stage.vfs-mode-entering .m3-left-panel {
+  will-change: transform, opacity;
+  animation: vfsSlideLeftIn 380ms var(--ease-drawer);
 }
 .m3-conn-card {
   background: #181a1b; border: 1px solid #4f5152; border-radius: var(--shape-card); padding: var(--space-sm);
@@ -524,7 +534,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   position: absolute; top: 1.4375rem; right: 1.4375rem; bottom: 1.4375rem; width: 21.125rem;
   background: rgba(8, 16, 20, 0.9); border: 1px solid #4f5152; border-radius: var(--shape-card);
   padding: var(--space-lg); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-sm); overflow-y: auto; overscroll-behavior: contain;
-  animation: vfsSlideRightIn 240ms var(--ease-drawer);
+}
+#vfs-stage.vfs-mode-entering .m3-right-panel {
+  will-change: transform, opacity;
+  animation: vfsSlideRightIn 380ms var(--ease-drawer);
 }
 .m3-controls-bar {
   position: absolute; bottom: 1.4375rem; left: 50%; transform: translateX(-50%);
@@ -543,7 +556,8 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   width: 21.8125rem; background: #101315; border: 1px solid #4f5152; border-radius: var(--shape-card);
   padding: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); box-shadow: 0 0.75rem 1.875rem rgba(0, 0, 0, 0.65);
   transform-origin: bottom center;
-  animation: vfsPhysicsIn 180ms var(--ease-out);
+  will-change: transform, opacity;
+  animation: vfsPhysicsIn 280ms var(--ease-out);
 }
 .m3-minimap {
   position: absolute; bottom: 4.25rem; right: 23.375rem; width: 8.75rem; height: 6rem;
@@ -566,7 +580,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   flex-direction: column;
   overflow: hidden;
   color: #f5fcff;
-  animation: vfsSlideRightIn 240ms var(--ease-drawer);
+}
+#vfs-stage.vfs-mode-entering .m4-chat-modal {
+  will-change: transform, opacity;
+  animation: vfsSlideRightIn 380ms var(--ease-drawer);
 }
 .m4-head {
   height: 3.25rem; padding: 0 var(--space-md); background: #2a2e32; border-bottom: 1px solid #939698;
@@ -638,7 +655,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   padding: 0.75rem 1rem; text-align: left; box-shadow: 0 0 2.25rem rgba(255, 242, 0, 0.22);
   width: 26.875rem; max-width: calc(100% - 3rem);
   display: flex; flex-direction: column; gap: 0.375rem; z-index: 6;
-  animation: vfsCoreIn 200ms var(--ease-out);
+}
+#vfs-stage.vfs-mode-entering .tactical-core {
+  will-change: transform, opacity;
+  animation: vfsCoreIn 340ms var(--ease-out);
 }
 .tactical-core-well {
   display: flex; align-items: center; gap: 0.5rem;
@@ -655,14 +675,20 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   overflow-y: auto; overscroll-behavior: contain;
   background: #181a1b; border: 1px solid #4f5152; border-radius: var(--shape-card); padding: var(--space-md);
   display: flex; flex-direction: column; gap: 0.625rem; z-index: 5;
-  animation: vfsSlideLeftIn 240ms var(--ease-drawer);
+}
+#vfs-stage.vfs-mode-entering .tactical-lens-left {
+  will-change: transform, opacity;
+  animation: vfsSlideLeftIn 380ms var(--ease-drawer);
 }
 .tactical-lens-right {
   position: absolute; right: 1.5rem; top: 3.875rem; width: 21.125rem; max-height: calc(100% - 9.5rem);
   overflow-y: auto; overscroll-behavior: contain;
   background: #181a1b; border: 1px solid #4f5152; border-radius: var(--shape-card); padding: var(--space-md);
   display: flex; flex-direction: column; gap: 0.625rem; z-index: 5;
-  animation: vfsSlideRightIn 240ms var(--ease-drawer);
+}
+#vfs-stage.vfs-mode-entering .tactical-lens-right {
+  will-change: transform, opacity;
+  animation: vfsSlideRightIn 380ms var(--ease-drawer);
 }
 .tactical-lineage-step {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
@@ -704,7 +730,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .toast {
   background: #181a1b; color: #f5fcff; border: 1px solid #4f5152; border-left: 4px solid #0094d9;
   border-radius: var(--shape-card); padding: 0.625rem 0.875rem; font-size: var(--font-size-xs); box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.45);
-  animation: vfsToastIn 220ms var(--ease-out);
+  animation: vfsToastIn 320ms var(--ease-out);
 }
 .toast.success { border-left-color: #22c55e; }
 .toast.error { border-left-color: #ef4444; }
@@ -773,10 +799,10 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   flex-direction: column;
   gap: 0.75rem;
   color: #f5fcff;
-  animation: vfsToastIn 220ms var(--ease-out);
+  animation: vfsToastIn 320ms var(--ease-out);
 }
 .toast-exiting {
-  animation: vfsToastOut 160ms var(--ease-in-out) forwards !important;
+  animation: vfsToastOut 240ms var(--ease-in-out) forwards !important;
 }
 
 @keyframes vfsBarSlideIn {
@@ -788,36 +814,36 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   to { transform: translateX(-100%); opacity: 0; }
 }
 @keyframes vfsPopoverIn {
-  from { transform: translateX(-0.5rem) scale(0.96); opacity: 0; }
+  from { transform: translateX(-0.375rem) scale(0.985); opacity: 0; }
   to { transform: translateX(0) scale(1); opacity: 1; }
 }
 @keyframes vfsSlideUpIn {
-  from { transform: translateY(1rem) scale(0.98); opacity: 0; }
+  from { transform: translateY(0.75rem) scale(0.985); opacity: 0; }
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 @keyframes vfsSlideLeftIn {
-  from { transform: translateX(-1.5rem); opacity: 0; }
+  from { transform: translateX(-1.125rem); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
 @keyframes vfsSlideRightIn {
-  from { transform: translateX(1.75rem); opacity: 0; }
+  from { transform: translateX(1.125rem); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
 @keyframes vfsCoreIn {
-  from { transform: translate(-50%, -50%) scale(0.97); opacity: 0; }
+  from { transform: translate(-50%, -50%) scale(0.985); opacity: 0; }
   to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 @keyframes vfsPhysicsIn {
-  from { transform: translateX(-50%) translateY(0.5rem) scale(0.96); opacity: 0; }
+  from { transform: translateX(-50%) translateY(0.375rem) scale(0.98); opacity: 0; }
   to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
 }
 @keyframes vfsToastIn {
-  from { transform: translateY(1rem) scale(0.97); opacity: 0; }
+  from { transform: translateY(0.75rem) scale(0.985); opacity: 0; }
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 @keyframes vfsToastOut {
   from { transform: translateY(0) scale(1); opacity: 1; }
-  to { transform: translateY(0.75rem) scale(0.98); opacity: 0; }
+  to { transform: translateY(0.5rem) scale(0.985); opacity: 0; }
 }
 @keyframes vfsFadeOnly {
   from { opacity: 0; }
@@ -827,15 +853,15 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .vfs-bottom-bar.vfs-bar-enter,
   .vfs-launch-popover,
-  .m1-modal,
-  .m2-right-panel,
-  .m3-left-panel,
-  .m3-right-panel,
+  #vfs-stage.vfs-mode-entering .m1-modal,
+  #vfs-stage.vfs-mode-entering .m2-right-panel,
+  #vfs-stage.vfs-mode-entering .m3-left-panel,
+  #vfs-stage.vfs-mode-entering .m3-right-panel,
   .m3-physics-pop,
-  .m4-chat-modal,
-  .tactical-core,
-  .tactical-lens-left,
-  .tactical-lens-right,
+  #vfs-stage.vfs-mode-entering .m4-chat-modal,
+  #vfs-stage.vfs-mode-entering .tactical-core,
+  #vfs-stage.vfs-mode-entering .tactical-lens-left,
+  #vfs-stage.vfs-mode-entering .tactical-lens-right,
   .attach-toast,
   .toast {
     animation: vfsFadeOnly 120ms ease-out !important;
