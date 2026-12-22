@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { store } from '../state.js';
 import { iconSvg, formatBytes } from '../icons.js';
 import { attachToHost } from '../host.js';
-import { showToast, showPromptModal, showDeleteConfirmModal, showMoveCopyModal, showPreviewModal } from '../modals.js';
+import { showToast, showAttachConfirmationToast, showPromptModal, showDeleteConfirmModal, showMoveCopyModal, showPreviewModal } from '../modals.js';
 
 let opsStep = 0; // 0 = table, 1 = enter prompt, 2 = review diff plan, 3 = audit done
 let activePlan = null;
@@ -238,11 +238,11 @@ export async function renderDialogView(stage) {
               <input class="m1-search-input" id="m1-search" placeholder="Search files, schemas, notebooks..." value="${s.q.replace(/"/g, '&quot;')}" />
             </div>
             <label class="hds-btn hds-btn-cyan-outline hds-btn-lg" style="cursor:pointer;">
-              ${iconSvg('upload', 15)} Upload
+              ${iconSvg('upload', 16)} Upload
               <input type="file" id="m1-upload" multiple hidden />
             </label>
-            <button class="hds-btn hds-btn-cyan-outline hds-btn-lg" id="m1-mkdir" type="button">${iconSvg('plus', 15)} New Folder</button>
-            <button class="hds-btn hds-btn-yellow-outline hds-btn-lg" id="m1-ops-btn" type="button">${iconSvg('sparkle', 15)} AI Bulk Ops</button>
+            <button class="hds-btn hds-btn-cyan-outline hds-btn-lg" id="m1-mkdir" type="button">${iconSvg('folderPlus', 16)} New Folder</button>
+            <button class="hds-btn hds-btn-yellow-outline hds-btn-lg" id="m1-ops-btn" type="button">${iconSvg('layers', 16)} AI Bulk Ops</button>
           </div>
 
           ${selectedItems.length ? `
@@ -285,8 +285,34 @@ export async function renderDialogView(stage) {
               </div>
             `).join('')}
           </div>
+
+          <div class="m1-ai-staging-card">
+            <div style="min-width:0;display:flex;flex-direction:column;gap:0.125rem;">
+              <strong class="mono" style="font-size:0.75rem;color:#fff200;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                AI FILE-TO-ACTION STAGING · Detected GeoParquet (EPSG:4326 · 915k Parcels)
+              </strong>
+              <span style="font-size:0.75rem;color:#b8bec2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                Suggested: Preview on Raptor Map Layer, Mount in GPU Notebook, or Create DataStream
+              </span>
+            </div>
+            <button class="hds-btn hds-btn-yellow-outline" id="m1-stage-plan" type="button" style="flex-shrink:0;">
+              ${iconSvg('sparkle', 16)} Stage AI Plan
+            </button>
+          </div>
         </section>
       </div>
+
+      <footer class="m1-footer">
+        <span class="mono" style="font-size:0.75rem;color:#b8bec2;">
+          ${listing.folders.length} folders · ${listing.files.length} files · ${formatBytes(listing.totalSizeBytes || 0)} · ${selectedItems.length} staged
+        </span>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <button class="hds-btn hds-btn-outline" id="m1-foot-cancel" type="button" style="height:2.25rem;">Cancel</button>
+          <button class="hds-btn hds-btn-primary" id="m1-foot-attach" type="button" style="height:2.25rem;">
+            ${iconSvg('link', 16)} Attach Selected (${selectedItems.length || Math.min(3, listing.files.length)}) to Raptor View
+          </button>
+        </div>
+      </footer>
     </div>
   `;
 
@@ -357,10 +383,27 @@ export async function renderDialogView(stage) {
     renderDialogView(stage);
   });
 
+  const attachAndToast = (pick) => {
+    const prevLayers = [...store.state.attachedLayers];
+    pick.forEach((f) => attachToHost(f));
+    showAttachConfirmationToast(pick, () => {
+      store.set({ attachedLayers: prevLayers });
+      showToast('Reverted Raptor layer attachment', 'info');
+    });
+  };
+
   stage.querySelector('#m1-attach')?.addEventListener('click', () => {
     const files = selectedItems.filter((i) => i.kind === 'file');
-    files.forEach((f) => attachToHost(f));
-    showToast(`Attached ${files.length} layer(s) to Raptor`, 'success');
+    attachAndToast(files.length ? files : listing.files.slice(0, 3));
+  });
+  stage.querySelector('#m1-foot-attach')?.addEventListener('click', () => {
+    const files = selectedItems.filter((i) => i.kind === 'file');
+    attachAndToast(files.length ? files : listing.files.slice(0, 3));
+  });
+  stage.querySelector('#m1-foot-cancel')?.addEventListener('click', () => store.set({ vfsOpen: false, popoverOpen: false }));
+  stage.querySelector('#m1-stage-plan')?.addEventListener('click', () => {
+    opsStep = 1;
+    renderDialogView(stage);
   });
   stage.querySelector('#m1-rename')?.addEventListener('click', async () => {
     const t = selectedItems[0];

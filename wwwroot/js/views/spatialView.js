@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { store } from '../state.js';
 import { iconSvg, formatBytes } from '../icons.js';
 import { attachToHost } from '../host.js';
-import { showToast, showDeleteConfirmModal } from '../modals.js';
+import { showToast, showAttachConfirmationToast, showDeleteConfirmModal } from '../modals.js';
 
 let drawMode = true;
 let showHelperBanner = true;
@@ -166,9 +166,13 @@ export async function renderSpatialView(stage) {
   stage.querySelector('#m2-attach-all').addEventListener('click', () => {
     const pick = selectedSpatial.size > 0
       ? files.filter((f) => selectedSpatial.has(f.path))
-      : files.slice(0, 6);
+      : files.slice(0, 3);
+    const prevLayers = [...store.state.attachedLayers];
     pick.forEach((f) => attachToHost(f));
-    showToast(`Attached ${pick.length} layer(s) to Raptor View`, 'success');
+    showAttachConfirmationToast(pick, () => {
+      store.set({ attachedLayers: prevLayers });
+      showToast('Reverted Raptor layer attachment', 'info');
+    });
   });
 
   stage.querySelectorAll('[data-m2-del]').forEach((b) => {

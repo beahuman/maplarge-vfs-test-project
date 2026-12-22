@@ -10,6 +10,33 @@ export function showToast(message, type = 'info') {
   setTimeout(() => el.remove(), 3800);
 }
 
+export function showAttachConfirmationToast(files, onUndo) {
+  document.getElementById('vfs-attach-toast')?.remove();
+  const el = document.createElement('div');
+  el.id = 'vfs-attach-toast';
+  el.className = 'attach-toast';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `
+    <div class="attach-toast-head">
+      <span style="display:inline-flex;flex-shrink:0;">${iconSvg('check', 16)}</span>
+      <span>${files.length} Spatially Filtered Dataset${files.length === 1 ? '' : 's'} Attached to Raptor View</span>
+    </div>
+    <div class="attach-toast-badges">
+      ${files.slice(0, 4).map((f) => `<span class="hds-tag mono" style="font-size:0.625rem;">${iconSvg('file', 12)} ${f.name}</span>`).join('')}
+    </div>
+    <div class="attach-toast-actions">
+      <button class="hds-btn hds-btn-outline" id="attach-toast-undo" type="button">Undo Attach</button>
+      <button class="hds-btn hds-btn-primary" id="attach-toast-done" type="button">Done</button>
+    </div>
+  `;
+  document.body.appendChild(el);
+  el.querySelector('#attach-toast-undo')?.addEventListener('click', () => {
+    onUndo?.();
+    el.remove();
+  });
+  el.querySelector('#attach-toast-done')?.addEventListener('click', () => el.remove());
+}
+
 function openModal(html, wide = false) {
   const root = document.getElementById('modal-root');
   root.classList.remove('hidden');
