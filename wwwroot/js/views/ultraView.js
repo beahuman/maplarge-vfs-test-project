@@ -42,10 +42,10 @@ export async function renderUltraView(stage) {
   stage.innerHTML = `
     <div class="m4-chat-modal">
       <div class="m4-head">
-        <strong class="mono" style="display:flex;align-items:center;gap:0.5rem;color:#fff200;font-size:0.75rem;">
+        <strong class="mono" style="display:flex;align-items:center;gap:0.5rem;color:#fff200;font-size:0.75rem;white-space:nowrap;flex-shrink:0;">
           ${iconSvg('sparkle', 15)} MAPPY · HOST CONTEXT SYNCED
         </strong>
-        <span class="hds-tag">${s.host === 'raptor' ? 'California Insurance' : 'Data Studio'} (/${s.path || 'home'}/ · ${files.length} files)</span>
+        <span class="hds-tag" style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${s.host === 'raptor' ? 'California Insurance' : 'Data Studio'} (/${s.path || 'home'}/ · ${files.length} files)</span>
       </div>
 
       <div class="m4-body" id="m4-body">
@@ -93,7 +93,7 @@ export async function renderUltraView(stage) {
   function renderMessage(m, idx) {
     if (m.role === 'user') {
       return `
-        <div style="background:#181a1b;border:1px solid #0094d9;border-radius:0.5rem;padding:0.5rem 0.75rem;">
+        <div class="m4-msg-user" style="background:#181a1b;border:1px solid #0094d9;border-radius:0.5rem;padding:0.5rem 0.75rem;">
           <div class="mono" style="font-size:0.6875rem;font-weight:700;color:#0094d9;margin-bottom:0.25rem;">OPERATOR</div>
           <div style="font-size:0.75rem;color:#f5fcff;">${m.text}</div>
         </div>
@@ -101,7 +101,7 @@ export async function renderUltraView(stage) {
     }
     const attachCount = m.plan?.operations?.filter((o) => o.selected !== false).length || m.matched?.length || 2;
     return `
-      <div style="background:#181a1b;border:1px solid #4f5152;border-radius:0.5rem;padding:0.625rem 0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
+      <div class="m4-msg-agent" style="background:#181a1b;border:1px solid #4f5152;border-radius:0.5rem;padding:0.625rem 0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
           <span class="mono" style="font-size:0.7188rem;font-weight:700;color:#fff200;">MAPPY · ${m.matched?.length || 2} MATCHED LAYERS + STAGING PLAN</span>
           ${m.model ? `<span class="hds-tag hds-tag-blue">${m.model}</span>` : ''}
@@ -133,7 +133,10 @@ export async function renderUltraView(stage) {
         ${m.plan ? `
           <div style="background:#222629;border:1px solid #4f5152;border-radius:0.5rem;padding:0.5rem 0.625rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
             <span class="mono" style="font-size:0.7188rem;color:#fff200;">POST /api/raptor/attach</span>
-            ${!m.done ? `<button class="hds-btn hds-btn-primary hds-btn-sm" data-m4-exec="${idx}" type="button">Approve &amp; Attach [${attachCount}]</button>` : `<span class="hds-tag hds-tag-green">Attached</span>`}
+            <div style="display:flex;align-items:center;gap:0.375rem;">
+              ${!m.done ? `<button class="hds-btn hds-btn-outline" data-m4-edit="${idx}" type="button">Edit</button>` : ''}
+              ${!m.done ? `<button class="hds-btn hds-btn-primary" data-m4-exec="${idx}" type="button">Approve (${attachCount})</button>` : `<span class="hds-tag hds-tag-green">Attached</span>`}
+            </div>
           </div>
         ` : ''}
       </div>
@@ -185,6 +188,10 @@ export async function renderUltraView(stage) {
       const [mi, oi] = cb.getAttribute('data-m4-op').split(':').map(Number);
       messages[mi].plan.operations[oi].selected = cb.checked;
     });
+  });
+
+  stage.querySelectorAll('[data-m4-edit]').forEach((b) => {
+    b.addEventListener('click', () => { activeSubTab = 'plan'; renderUltraView(stage); });
   });
 
   stage.querySelectorAll('[data-m4-exec]').forEach((b) => {

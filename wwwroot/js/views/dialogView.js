@@ -66,7 +66,7 @@ export async function renderDialogView(stage) {
       <div class="m1-sec-lbl">FAVORITES</div>
       ${FAVORITES.map((f) => `
         <button class="m1-nav-btn ${s.path === f.path ? 'active' : ''}" data-m1-path="${f.path}" type="button">
-          <span class="m1-nav-ic">${iconSvg('sparkle', 14)}</span>
+          <span class="m1-nav-ic">${iconSvg('star', 14)}</span>
           <span>${f.label}</span>
         </button>
       `).join('')}

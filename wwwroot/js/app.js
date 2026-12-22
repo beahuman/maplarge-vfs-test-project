@@ -46,12 +46,6 @@ async function renderApp() {
     t.classList.toggle('active', t.getAttribute('data-mode') === s.mode);
   });
 
-  const isUltra = s.mode === 'ultra';
-  document.getElementById('vfs-bar-upload-wrap').classList.toggle('hidden', isUltra);
-  const intentBtn = document.getElementById('vfs-bar-intent-btn');
-  intentBtn.classList.toggle('hidden', !isUltra);
-  intentBtn.classList.toggle('active-yellow', isUltra && s.ultraSubMode === 'tactical');
-
   try {
     if (s.mode === 'dialog') await renderDialogView(vfsStage);
     else if (s.mode === 'spatial') await renderSpatialView(vfsStage);
@@ -109,11 +103,6 @@ document.getElementById('vfs-bar-upload').addEventListener('change', async (e) =
   const res = await api.upload(store.state.path, e.target.files);
   showToast(`Uploaded ${res.uploaded.length} file(s)`, 'success');
   renderApp();
-});
-
-document.getElementById('vfs-bar-intent-btn').addEventListener('click', () => {
-  const next = store.state.ultraSubMode === 'tactical' ? 'chat' : 'tactical';
-  store.set({ ultraSubMode: next });
 });
 
 document.getElementById('vfs-close-btn').addEventListener('click', () => {

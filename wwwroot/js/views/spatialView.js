@@ -5,6 +5,7 @@ import { attachToHost } from '../host.js';
 import { showToast, showDeleteConfirmModal } from '../modals.js';
 
 let drawMode = true;
+let showHelperBanner = true;
 let daysBack = 30;
 let userClearedBbox = false;
 let bboxRectRatio = { x: 0.24, y: 0.27, w: 0.25, h: 0.23 };
@@ -36,11 +37,12 @@ export async function renderSpatialView(stage) {
     <div class="m2-overlay">
       <canvas class="m2-draw-canvas ${drawMode ? '' : 'pan-only'}" id="m2-canvas"></canvas>
 
-      <div class="m2-top-pill" role="toolbar" aria-label="Map Interaction Mode">
-        <button class="m2-mode-btn ${!drawMode ? 'active' : ''}" id="m2-pan-btn" type="button">Pan / Inspect</button>
-        <button class="m2-mode-btn ${drawMode ? 'active' : ''}" id="m2-draw-btn" type="button">${iconSvg('crosshair', 15)} Draw BBox</button>
-        <button class="m2-clear-btn" id="m2-clear-btn" ${s.bbox ? '' : 'disabled'} type="button">${iconSvg('x', 13)} Clear</button>
-      </div>
+      ${drawMode ? `
+        <div class="m2-active-bbox-banner">
+          ${iconSvg('crosshair', 14)}
+          <span>Draw BBox Filter Active · Shift+Drag to query VFS files · Esc to cancel</span>
+        </div>
+      ` : ''}
 
       ${s.bbox ? `
         <div class="m2-bbox-tag" id="m2-bbox-tag">
@@ -50,25 +52,25 @@ export async function renderSpatialView(stage) {
 
       <aside class="m2-right-panel">
         <div style="display:flex;flex-direction:column;gap:0.625rem;">
-          <div style="font-family:var(--font-family-code);font-size:0.75rem;color:#fff200;">
-            FILES IN DRAWN BBOX (${selectedSpatial.size} SELECTED)
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span style="color:#b8bec2;display:inline-flex;">${iconSvg('dotsVertical', 16)}</span>
+            <strong class="mono" style="font-size:0.75rem;color:#fff200;letter-spacing:0.02em;">MAP INTERACTION MODE</strong>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:0.5rem;max-height:13.75rem;overflow-y:auto;">
-            ${files.length === 0 ? `
-              <div class="m2-file-card" style="color:#939698;font-size:0.75rem;">No datasets match current BBox &amp; window. Click Clear or drag a new BBox.</div>
-            ` : files.slice(0, 6).map((f) => `
-              <div class="m2-file-card ${selectedSpatial.has(f.path) ? 'selected' : ''}" data-m2-card="${f.path}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.375rem;">
-                  <strong class="mono" style="font-size:0.75rem;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</strong>
-                  <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" data-m2-del="${f.path}" title="Delete" type="button" style="color:#b8bec2;">${iconSvg('trash', 13)}</button>
-                </div>
-                <div class="mono" style="font-size:0.6875rem;color:#b8bec2;">${formatKindLabel(f.extension)} · ${formatBytes(f.sizeBytes)} · EPSG:4326</div>
-              </div>
-            `).join('')}
+          <div class="m2-seg-row" role="toolbar" aria-label="Map Interaction Mode">
+            <button class="m2-mode-btn ${!drawMode ? 'active' : ''}" id="m2-pan-btn" type="button">Pan / Inspect</button>
+            <button class="m2-mode-btn ${drawMode ? 'active' : ''}" id="m2-draw-btn" type="button">${iconSvg('crosshair', 16)} Draw BBox</button>
+            <button class="m2-clear-btn" id="m2-clear-btn" ${s.bbox ? '' : 'disabled'} type="button">${iconSvg('x', 16)} Clear</button>
           </div>
 
-          <!-- Always-Expanded Temporal Ingest Module (194:650) -->
+          ${showHelperBanner ? `
+            <div class="m2-helper-banner">
+              <span>Toggle 'Draw BBox' to spatially filter this list.</span>
+              <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" id="m2-dismiss-helper" type="button" aria-label="Dismiss">${iconSvg('x', 14)}</button>
+            </div>
+          ` : ''}
+
+          <!-- Always-Expanded Temporal Ingest Module (165:1247) -->
           <div class="m2-temporal-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong class="mono" style="font-size:0.75rem;color:#fff200;">TEMPORAL INGEST</strong>
@@ -77,15 +79,15 @@ export async function renderSpatialView(stage) {
             </div>
 
             <div style="display:flex;gap:0.375rem;align-items:center;">
-              <select class="hds-select" id="m2-preset" style="height:1.75rem;font-size:0.6875rem;background:#101315;border-color:#4f5152;padding:0 0.5rem;">
-                <option value="30" ${daysBack === 30 ? 'selected' : ''}>Preset 30d</option>
-                <option value="7" ${daysBack === 7 ? 'selected' : ''}>Last 7 Days</option>
-                <option value="2" ${daysBack === 2 ? 'selected' : ''}>Last 48 Hours</option>
+              <select class="hds-select" id="m2-preset" style="height:1.75rem;font-size:0.6875rem;background:#101315;border-color:#4f5152;padding:0 0.375rem;flex-shrink:0;">
+                <option value="30" ${daysBack === 30 ? 'selected' : ''}>Preset</option>
+                <option value="7" ${daysBack === 7 ? 'selected' : ''}>Last 7d</option>
+                <option value="2" ${daysBack === 2 ? 'selected' : ''}>Last 48h</option>
               </select>
-              <span class="mono" style="flex:1;height:1.75rem;background:#101315;border:1px solid #4f5152;border-radius:0.375rem;padding:0 0.5rem;font-size:0.6563rem;color:#f5fcff;display:inline-flex;align-items:center;justify-content:center;gap:0.3125rem;">
-                ${iconSvg('calendar', 12)} 12/15/26 - 12/21/26
+              <span class="mono" style="flex:1;min-width:0;height:1.75rem;background:#101315;border:1px solid #4f5152;border-radius:0.375rem;padding:0 0.375rem;font-size:0.625rem;color:#f5fcff;display:inline-flex;align-items:center;justify-content:center;gap:0.25rem;white-space:nowrap;">
+                ${iconSvg('calendar', 13)} 12/15/26 - 12/21/26
               </span>
-              <button id="m2-reset-time" type="button" style="background:transparent;border:none;color:#f5fcff;font-size:0.6875rem;cursor:pointer;padding:0 0.25rem;">Reset</button>
+              <button id="m2-reset-time" type="button" style="background:transparent;border:none;color:#7dc8ec;font-size:0.75rem;cursor:pointer;padding:0 0.25rem;flex-shrink:0;">Reset</button>
             </div>
 
             <div class="m2-hist-wrap">
@@ -104,10 +106,28 @@ export async function renderSpatialView(stage) {
 
             <input type="range" id="m2-range" min="1" max="30" value="${daysBack}" style="accent-color:#0094d9;" />
           </div>
+
+          <div style="font-family:var(--font-family-code);font-size:0.75rem;color:#fff200;">
+            ${selectedSpatial.size} SPATIAL MATCHES IN BBOX (${files.length})
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.5rem;max-height:11.5rem;overflow-y:auto;">
+            ${files.length === 0 ? `
+              <div class="m2-file-card" style="color:#939698;font-size:0.75rem;">No datasets match current BBox &amp; window. Click Clear or drag a new BBox.</div>
+            ` : files.slice(0, 6).map((f) => `
+              <div class="m2-file-card ${selectedSpatial.has(f.path) ? 'selected' : ''}" data-m2-card="${f.path}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.375rem;">
+                  <strong class="mono" style="font-size:0.75rem;color:#f5fcff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</strong>
+                  <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" data-m2-del="${f.path}" title="Delete" type="button" style="color:#b8bec2;">${iconSvg('trash', 14)}</button>
+                </div>
+                <div class="mono" style="font-size:0.6875rem;color:#b8bec2;">${formatKindLabel(f.extension)} · ${formatBytes(f.sizeBytes)} · EPSG:4326</div>
+              </div>
+            `).join('')}
+          </div>
         </div>
 
-        <button class="hds-btn hds-btn-primary" id="m2-attach-all" style="width:100%;" type="button">
-          Attach ${selectedSpatial.size || files.length} Layers to View
+        <button class="hds-btn hds-btn-primary" id="m2-attach-all" style="width:100%;height:2.25rem;" type="button">
+          ${iconSvg('link', 16)} Attach Selected (${selectedSpatial.size || files.length}) to Raptor View
         </button>
       </aside>
     </div>
@@ -115,6 +135,7 @@ export async function renderSpatialView(stage) {
 
   stage.querySelector('#m2-pan-btn').addEventListener('click', () => { drawMode = false; renderSpatialView(stage); });
   stage.querySelector('#m2-draw-btn').addEventListener('click', () => { drawMode = true; renderSpatialView(stage); });
+  stage.querySelector('#m2-dismiss-helper')?.addEventListener('click', () => { showHelperBanner = false; renderSpatialView(stage); });
   stage.querySelector('#m2-clear-btn').addEventListener('click', () => {
     userClearedBbox = true;
     selectedSpatial.clear();

@@ -113,11 +113,11 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .host-switch-btn { border: none; background: transparent; color: #334155; padding: 0.1875rem 0.5625rem; border-radius: var(--shape-badge); font-size: var(--font-size-xs); font-weight: 600; cursor: pointer; }
 .host-switch-btn.active { background: #0094d9; color: #ffffff; }
 
-/* Native Left-Rail VFS Trigger Button (184:223: x=2px, bottom=44px, 36x36) */
+/* Native Left-Rail VFS Trigger Button (184:223: x=2px, bottom=24px -> y=796 on 856px, 36x36) */
 .vfs-rail-trigger {
   position: fixed;
-  left: var(--space-3xs);
-  bottom: 2.75rem;
+  left: 0.125rem;
+  bottom: 1.5rem;
   width: 2.25rem;
   height: 2.25rem;
   padding: var(--space-xs);
@@ -134,15 +134,15 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 }
 .vfs-rail-trigger:hover { background: #0080bc; }
 
-/* ---------- Launch Popover (184:549: left 48px, bottom 48px, 416px, #101315, #f9fdff border) ---------- */
+/* ---------- Launch Popover (184:549: left 48px, bottom 24px, 359px, #101315, #4f5152 border) ---------- */
 .vfs-launch-popover {
   position: fixed;
-  left: var(--space-4xl);
-  bottom: var(--space-4xl);
-  width: 26rem;
+  left: 3rem;
+  bottom: 1.5rem;
+  width: 22.4375rem;
   padding: var(--space-xs);
   background: #101315;
-  border: 1px solid #f9fdff;
+  border: 1px solid #4f5152;
   border-radius: var(--shape-card);
   box-shadow: 0 1rem 1.5rem -0.25rem rgba(8, 16, 20, 0.34), 0 0.375rem 0.625rem -0.125rem rgba(8, 16, 20, 0.18);
   z-index: 60;
@@ -201,13 +201,13 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .launch-pop-item strong { font-size: var(--font-size-xs); font-weight: 500; line-height: var(--line-height-md); color: #f5fcff; }
 .launch-pop-item small { font-size: var(--font-size-2xs); font-weight: 400; line-height: var(--line-height-sm); color: #b8bec2; }
 
-/* ---------- VFS Viewport Container (194:152: 48px top/left/right, 24px bottom) ---------- */
+/* ---------- VFS Viewport Container (40px top, 48px right, 24px bottom, 48px left) ---------- */
 .vfs-viewport-container {
   position: fixed;
-  top: var(--space-4xl);
-  right: var(--space-4xl);
-  bottom: var(--space-xl);
-  left: var(--space-4xl);
+  top: 2.5rem;
+  right: 3rem;
+  bottom: 1.5rem;
+  left: 3rem;
   pointer-events: none;
   z-index: 45;
 }
@@ -224,16 +224,17 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 }
 .vfs-stage > * { pointer-events: auto; }
 
-/* Floating Bottom Main Menu Bar (VFS Top Bar: FULL WIDTH of viewport container, 74px height) */
+/* Floating Bottom Main Menu Bar (VFS Control Bar 158:2940: 1426x72, #101315, #4f5152 border) */
 .vfs-bottom-bar {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
-  min-height: 4.625rem;
+  height: 4.5rem;
+  min-height: 4.5rem;
   padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-3xs);
   background: #101315;
-  border: 1px solid #f9fdff;
+  border: 1px solid #4f5152;
   border-radius: var(--shape-card);
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.45);
   display: flex;
@@ -277,11 +278,12 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .vfs-bar-link-ic { color: #b8bec2; display: inline-flex; flex-shrink: 0; }
 .vfs-bar-deeplink span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- Modality 1: Floating VFS Dialog Panel (194:153: 1022x526, #101315) ---------- */
+/* ---------- Modality 1: Floating VFS Dialog Panel (237:969: 942x540 [8 cols], right-aligned, #181a1b) ---------- */
 .m1-modal {
-  width: min(63.875rem, 100%);
-  height: min(32.875rem, 100%);
-  background: #101315;
+  width: min(58.875rem, 100%);
+  height: min(33.75rem, 100%);
+  margin-left: auto;
+  background: #181a1b;
   border: 1px solid #4f5152;
   border-radius: var(--shape-card);
   box-shadow: 0 1rem 1.5rem -0.25rem rgba(8, 16, 20, 0.35), 0 0.375rem 0.625rem -0.125rem rgba(8, 16, 20, 0.2);
@@ -334,7 +336,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: #ffffff;
 }
 .m1-cb-btn.checked { background: #0094d9; border-color: #0094d9; }
-.m1-row-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-xs); cursor: pointer; font-size: var(--font-size-xs); font-weight: 500; color: #f5fcff; }
+.m1-row-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-xs); cursor: pointer; font-family: var(--font-family-code); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--line-height-md); color: #f5fcff; }
 .m1-row-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m1-row-fmt { width: 5.75rem; font-family: var(--font-family-code); font-size: var(--font-size-xs); color: #fff200; flex-shrink: 0; }
 .m1-row-size { width: 5.25rem; font-family: var(--font-family-code); font-size: var(--font-size-xs); color: #b8bec2; flex-shrink: 0; }
@@ -363,33 +365,45 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-shrink: 0;
 }
 
-/* ---------- Modality 2: Geo-Temporal Spatial Overlay (06-3: 84:1772) ---------- */
+/* ---------- Modality 2: Geo-Temporal Spatial Overlay (03A: 237:1275 338px [3 cols] #2a2e32) ---------- */
 .m2-overlay { position: relative; width: 100%; height: 100%; pointer-events: none; }
 .m2-draw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: crosshair; }
 .m2-draw-canvas.pan-only { pointer-events: none; }
-.m2-top-pill {
+.m2-active-bbox-banner {
   position: absolute; top: 0; left: 0; pointer-events: auto;
-  background: #2a2e32; border: 1px solid #4f5152; border-radius: var(--shape-card);
-  padding: var(--space-2xs) var(--space-xs); display: inline-flex; align-items: center; gap: var(--space-xs); color: #f5fcff;
+  height: 1.625rem; padding: 0 0.625rem;
+  background: #451a03; border: 1px solid #0094d9; border-radius: var(--shape-badge);
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  color: #fff200; font-size: 0.625rem; font-weight: 700;
+}
+.m2-seg-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  width: 100%; background: #181a1b; border: 1px solid #4f5152; border-radius: var(--shape-button); padding: 0.125rem;
 }
 .m2-mode-btn {
-  height: 2rem; padding: 0 var(--space-sm); border-radius: var(--shape-button); border: none; background: transparent;
-  color: #0094d9; font-size: var(--font-size-xs); font-weight: 500; display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer;
+  height: 2rem; padding: 0 0.5rem; border-radius: var(--shape-button); border: none; background: transparent;
+  color: #0094d9; font-size: var(--font-size-xs); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; cursor: pointer; white-space: nowrap;
 }
 .m2-mode-btn.active { background: #0094d9; color: #f9fdff; }
 .m2-clear-btn {
-  height: 2rem; padding: 0 0.625rem; border-radius: var(--shape-button); border: none; background: transparent;
-  color: #b8bec2; font-size: var(--font-size-xs); font-weight: 500; display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer;
+  height: 2rem; padding: 0 0.5rem; border-radius: var(--shape-button); border: none; background: transparent;
+  color: #b8bec2; font-size: var(--font-size-xs); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; cursor: pointer; white-space: nowrap;
 }
 .m2-clear-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.m2-helper-banner {
+  min-height: 2rem; padding: 0.25rem 0.5rem;
+  background: #222629; border: 1px solid #4f5152; border-radius: var(--shape-button);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.375rem;
+  font-size: 0.6875rem; color: #b8bec2;
+}
 .m2-bbox-tag {
   position: absolute; pointer-events: none;
   background: #081014; border: 1px solid #0094d9; color: #fff200;
   border-radius: var(--shape-badge); padding: 0.1875rem var(--space-xs); font-family: var(--font-family-code); font-size: var(--font-size-2xs); font-weight: 500;
 }
 .m2-right-panel {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 22.5rem; pointer-events: auto;
-  background: rgba(8, 16, 20, 0.9); backdrop-filter: blur(8px);
+  position: absolute; top: 0; right: 0; bottom: 0; width: 21.125rem; pointer-events: auto;
+  background: #2a2e32;
   border: 1px solid #4f5152; border-radius: var(--shape-card); padding: var(--space-md);
   display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-sm); color: #f5fcff; overflow-y: auto; overscroll-behavior: contain;
 }
@@ -412,14 +426,14 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .m2-hist-bar.active { background: #0094d9; }
 .m2-hist-handle { width: 0.3125rem; height: 2.75rem; background: #fff200; border-radius: 0.125rem; flex-shrink: 0; }
 
-/* ---------- Modality 3: Floating Semantic Galaxy (06-4: 84:1844) ---------- */
+/* ---------- Modality 3: Floating Semantic Galaxy (04C: 1426x704, side panels 338px [3 cols]) ---------- */
 .m3-galaxy-modal {
   position: relative;
   width: 100%;
   height: 100%;
   background: rgba(8, 16, 20, 0.9);
   backdrop-filter: blur(8px);
-  border: 1px solid #2a2e32;
+  border: 1px solid #4f5152;
   border-radius: var(--shape-modal);
   box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.72);
   overflow: hidden;
@@ -428,7 +442,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .m3-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
 .m3-canvas:active { cursor: grabbing; }
 .m3-left-panel {
-  position: absolute; top: 1.4375rem; left: 1.4375rem; bottom: 1.4375rem; width: 22.5rem;
+  position: absolute; top: 1.4375rem; left: 1.4375rem; bottom: 1.4375rem; width: 21.125rem;
   background: rgba(8, 16, 20, 0.9); border: 1px solid #4f5152; border-radius: var(--shape-card);
   padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); overflow-y: auto; overscroll-behavior: contain;
 }
@@ -437,7 +451,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   display: flex; flex-direction: column; gap: var(--space-xs);
 }
 .m3-right-panel {
-  position: absolute; top: 1.4375rem; right: 1.4375rem; bottom: 1.4375rem; width: 22.5rem;
+  position: absolute; top: 1.4375rem; right: 1.4375rem; bottom: 1.4375rem; width: 21.125rem;
   background: rgba(8, 16, 20, 0.9); border: 1px solid #4f5152; border-radius: var(--shape-card);
   padding: var(--space-lg); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-sm); overflow-y: auto; overscroll-behavior: contain;
 }
@@ -455,23 +469,22 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 .m3-ctrl-btn.active { border-color: #0094d9; color: #fff200; }
 .m3-physics-pop {
   position: absolute; bottom: 4.25rem; left: 50%; transform: translateX(-50%);
-  width: 18.125rem; background: #101315; border: 1px solid #4f5152; border-radius: var(--shape-card);
+  width: 21.8125rem; background: #101315; border: 1px solid #4f5152; border-radius: var(--shape-card);
   padding: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); box-shadow: 0 0.75rem 1.875rem rgba(0, 0, 0, 0.65);
 }
 .m3-minimap {
-  position: absolute; bottom: 4.25rem; right: 24.75rem; width: 8.75rem; height: 6rem;
+  position: absolute; bottom: 4.25rem; right: 23.375rem; width: 8.75rem; height: 6rem;
   background: rgba(8, 16, 20, 0.92); border: 1px solid #4f5152; border-radius: var(--shape-button);
 }
 
-/* ---------- Modality 4: Agent Ultra + Tactical Intent Field (84:2012 & 30:319) ---------- */
+/* ---------- Modality 4: Agent Ultra + Tactical Intent Field (05A: 237:1845 580px [5 cols] #2a2e32) ---------- */
 .m4-chat-modal {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(40.0625rem, 100%);
-  background: rgba(8, 16, 20, 0.9);
-  backdrop-filter: blur(8px);
+  width: min(36.25rem, 100%);
+  background: #2a2e32;
   border: 1px solid #4f5152;
   border-radius: var(--shape-card);
   box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.68);
@@ -484,7 +497,9 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   height: 3.25rem; padding: 0 var(--space-md); background: #2a2e32; border-bottom: 1px solid #939698;
   display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; flex-shrink: 0;
 }
-.m4-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-sm) var(--space-md); display: flex; flex-direction: column; gap: 0.625rem; }
+.m4-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); }
+.m4-msg-user { align-self: flex-end; max-width: 31.25rem; width: 100%; }
+.m4-msg-agent { align-self: flex-start; max-width: 31.25rem; width: 100%; }
 .m4-foot {
   margin: 0 var(--space-md) var(--space-sm); padding: var(--space-sm); background: #181a1b; border: 1px solid #0094d9;
   border-radius: var(--shape-card); display: flex; flex-direction: column; gap: var(--space-xs);
