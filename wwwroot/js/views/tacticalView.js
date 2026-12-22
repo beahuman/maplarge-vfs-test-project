@@ -31,10 +31,7 @@ export async function renderTacticalView(stage) {
     <div class="tactical-field">
       <div class="tactical-banner">
         <strong class="mono" style="color:#fff200;">CONCEPT ULTRA B · TACTICAL INTENT FIELD (POST-FOLDER / POST-TABLE / POST-CHAT)</strong>
-        <div style="display:flex;align-items:center;gap:0.75rem;">
-          <span class="mono" style="color:#22c55e;">?intent=${encodeURIComponent(s.intent)} · ${files.length} files</span>
-          <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="tac-back-chat" type="button">Back to Mappy Chat</button>
-        </div>
+        <span class="mono" style="color:#22c55e;">?intent=${encodeURIComponent(s.intent)} · ${files.length} files</span>
       </div>
 
       <!-- 3 Concentric Tactical Orbit Rings -->
@@ -99,8 +96,9 @@ export async function renderTacticalView(stage) {
           ${frozen ? '· Field frozen for snapshot inspection' : 'proposes staging 2 active layers'}
         </span>
         <div style="display:flex;gap:0.5rem;flex-shrink:0;">
-          <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-approve" type="button">Approve</button>
+          <button class="hds-btn hds-btn-outline hds-btn-sm" id="tac-back-chat" type="button">Back to Mappy</button>
           <button class="hds-btn hds-btn-cyan-outline hds-btn-sm" id="tac-freeze" type="button">${frozen ? 'Unfreeze' : 'Freeze'}</button>
+          <button class="hds-btn hds-btn-primary hds-btn-sm" id="tac-approve" type="button">Approve</button>
         </div>
       </div>
     </div>

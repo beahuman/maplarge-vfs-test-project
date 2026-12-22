@@ -7,8 +7,8 @@ function readUrlState() {
   const rawMode = p.get('mode') || p.get('view') || 'dialog';
   return {
     host: p.get('host') === 'studio' ? 'studio' : 'raptor',
-    // Strictly closed on initial load unless ?vfs=open is explicitly in the URL
-    vfsOpen: p.get('vfs') === 'open',
+    // Strictly closed on initial load unless ?vfs=open&autopen=1 is explicitly requested
+    vfsOpen: p.get('vfs') === 'open' && p.get('autopen') === '1',
     popoverOpen: false,
     mode: ['dialog', 'spatial', 'galaxy', 'ultra'].includes(rawMode) ? rawMode : 'dialog',
     ultraSubMode: p.get('ultra') === 'tactical' ? 'tactical' : 'chat',
@@ -23,6 +23,7 @@ function readUrlState() {
     intent: p.get('intent') || 'Norfolk Port Congestion · 48h',
     theme: p.get('theme') === 'light' ? 'light' : 'dark',
     shape: ['semi-rounded', 'rounded', 'sharp'].includes(p.get('shape')) ? p.get('shape') : 'semi-rounded',
+    mapCam: { x: 0, y: 0, zoom: 1 },
     attachedLayers: [
       { id: 'wildfire-loss', name: 'ca_wildfire_risk_2026_q4.parquet', color: '#ef4444', visible: true, bbox: [-118.10, 33.40, -115.80, 34.25] },
       { id: 'fire-perim', name: 'fire_perimeter_v4.geojson', color: '#f97316', visible: true, bbox: [-117.85, 33.50, -116.25, 34.05] }

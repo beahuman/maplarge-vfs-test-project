@@ -161,6 +161,8 @@ export async function showMoveCopyModal(actionLabel, count) {
   }
   walk(tree);
 
+  let selectedDest = flat[0]?.path ?? '';
+
   return new Promise((resolve) => {
     const { root, close } = openModal(`
       <div class="modal-head">
@@ -168,21 +170,39 @@ export async function showMoveCopyModal(actionLabel, count) {
         <button class="hds-btn hds-btn-ghost hds-btn-icon hds-btn-sm" data-close-modal type="button">${iconSvg('x', 15)}</button>
       </div>
       <div class="modal-body">
-        <select class="hds-select" id="modal-dest-select" style="width:100%">
-          ${flat.map((f) => `<option value="${f.path}">${'— '.repeat(f.depth)}${f.name} (${f.path || '/'})</option>`).join('')}
-        </select>
-        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;color:var(--content-secondary)">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;color:#b8bec2;">
+          <span>Select destination folder:</span>
+          <span class="mono" id="modal-dest-readout" style="color:#fff200;">/${selectedDest || 'home'}</span>
+        </div>
+        <div class="folder-tree-list" role="listbox" aria-label="Destination folder tree">
+          ${flat.map((f, idx) => `
+            <button class="folder-tree-item ${idx === 0 ? 'selected' : ''}" data-dest-path="${f.path}" style="padding-left:${0.5 + f.depth * 1}rem;" type="button">
+              <span style="color:#fff200;display:inline-flex;flex-shrink:0;">${iconSvg('folder', 14)}</span>
+              <span>${f.name}</span>
+              <span style="margin-left:auto;color:#696c6e;font-size:0.6875rem;">/${f.path || 'home'}</span>
+            </button>
+          `).join('')}
+        </div>
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;color:#b8bec2;">
           <input type="checkbox" id="modal-dest-overwrite" />
           Overwrite if destination already has an item with the same name
         </label>
       </div>
       <div class="modal-foot">
         <button class="hds-btn hds-btn-outline" data-close-modal type="button">Cancel</button>
-        <button class="hds-btn hds-btn-primary" id="modal-dest-ok" type="button">${actionLabel}</button>
+        <button class="hds-btn hds-btn-primary" id="modal-dest-ok" type="button">${actionLabel} Here</button>
       </div>
     `);
+    root.querySelectorAll('[data-dest-path]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDest = btn.getAttribute('data-dest-path');
+        root.querySelectorAll('[data-dest-path]').forEach((x) => x.classList.remove('selected'));
+        btn.classList.add('selected');
+        root.querySelector('#modal-dest-readout').textContent = `/${selectedDest || 'home'}`;
+      });
+    });
     root.querySelector('#modal-dest-ok').addEventListener('click', () => {
-      const destinationFolder = root.querySelector('#modal-dest-select').value;
+      const destinationFolder = selectedDest;
       const overwrite = root.querySelector('#modal-dest-overwrite').checked;
       close();
       resolve({ destinationFolder, overwrite });

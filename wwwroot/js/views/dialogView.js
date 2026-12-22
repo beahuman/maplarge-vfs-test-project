@@ -2,11 +2,12 @@ import { api } from '../api.js';
 import { store } from '../state.js';
 import { iconSvg, formatBytes } from '../icons.js';
 import { attachToHost } from '../host.js';
+import { makeDraggable } from '../drag.js';
 import { showToast, showAttachConfirmationToast, showPromptModal, showDeleteConfirmModal, showMoveCopyModal, showPreviewModal } from '../modals.js';
 
 let opsStep = 0; // 0 = table, 1 = enter prompt, 2 = review diff plan, 3 = audit done
 let activePlan = null;
-let lastPrompt = 'Move all 2025 CSVs and temporary notebooks into /archive/2025/';
+let lastPrompt = '';
 let lastExecutedCount = 0;
 
 const FAVORITES = [
@@ -81,12 +82,31 @@ export async function renderDialogView(stage) {
     </aside>
   `;
 
+  const pathParts = (s.path || '').split('/').filter(Boolean);
+  const parentPath = pathParts.length > 0 ? pathParts.slice(0, -1).join('/') : null;
+  const headerHtml = `
+    <header class="m1-header" id="m1-drag-handle">
+      <div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">
+        <span style="color:#b8bec2;display:inline-flex;flex-shrink:0;">${iconSvg('dotsVertical', 16)}</span>
+        <strong class="mono" style="font-size:0.75rem;color:#fff200;white-space:nowrap;">VIRTUAL FILE SYSTEM · TABLE / DIALOG</strong>
+      </div>
+      <div class="m1-breadcrumbs">
+        <button class="m1-crumb-btn ${pathParts.length === 0 ? 'active' : ''}" data-m1-path="" type="button">/home</button>
+        ${pathParts.map((seg, i) => {
+          const p = pathParts.slice(0, i + 1).join('/');
+          return `<span style="color:#696c6e;">/</span><button class="m1-crumb-btn ${i === pathParts.length - 1 ? 'active' : ''}" data-m1-path="${p}" type="button">${seg}</button>`;
+        }).join('')}
+      </div>
+    </header>
+  `;
+
   if (opsStep > 0) {
     const approvedCount = activePlan ? activePlan.operations.filter((o) => o.selected).length : 0;
     const totalOps = activePlan ? activePlan.operations.length : 0;
 
     stage.innerHTML = `
-      <div class="m1-modal">
+      <div class="m1-modal" id="m1-modal">
+        ${headerHtml}
         <div class="m1-body">
           ${sidebarHtml}
           <section class="m1-ops-pane">
@@ -107,10 +127,6 @@ export async function renderDialogView(stage) {
                   <button class="hds-btn hds-btn-outline hds-btn-sm" data-ops-preset="Move all 2025 CSVs and temporary notebooks into /archive/2025/" type="button">Archive CSVs &amp; Notebooks</button>
                   <button class="hds-btn hds-btn-outline hds-btn-sm" data-ops-preset="Copy all geojson files to uploads" type="button">Copy GeoJSON to /uploads</button>
                   <button class="hds-btn hds-btn-outline hds-btn-sm" data-ops-preset="Stage california wildfire files to Raptor" type="button">Stage CA Wildfire Layers</button>
-                </div>
-                <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
-                  <button class="hds-btn hds-btn-cyan-outline" id="m1-ops-cancel" type="button">Cancel</button>
-                  <button class="hds-btn hds-btn-primary" id="m1-ops-gen" type="button">${iconSvg('sparkle', 14)} Generate Diff Plan</button>
                 </div>
               </div>
             ` : opsStep === 2 ? `
@@ -163,17 +179,26 @@ export async function renderDialogView(stage) {
           </section>
         </div>
 
-        ${opsStep === 2 ? `
-          <footer class="m1-ops-footer">
-            <span style="font-size:0.75rem;color:#b8bec2;">${approvedCount} of ${totalOps} operations approved · Deterministic diff-checked execution</span>
-            <div style="display:flex;gap:0.625rem;">
-              <button class="hds-btn hds-btn-cyan-outline" id="m1-ops-cancel-foot" type="button">Cancel</button>
-              <button class="hds-btn hds-btn-primary" id="m1-ops-exec" ${approvedCount === 0 ? 'disabled' : ''} type="button">${iconSvg('play', 13)} Execute Approved Ops</button>
-            </div>
-          </footer>
-        ` : ''}
+        <footer class="m1-footer">
+          <span class="mono" style="font-size:0.75rem;color:#b8bec2;">
+            ${opsStep === 1 ? 'Enter natural-language rule or pick a preset above' : opsStep === 2 ? `${approvedCount} of ${totalOps} operations approved` : `Executed ${lastExecutedCount} operation(s)`}
+          </span>
+          <div style="display:flex;gap:0.5rem;">
+            ${opsStep === 1 ? `
+              <button class="hds-btn hds-btn-outline" id="m1-ops-cancel" type="button" style="height:2.25rem;">Cancel</button>
+              <button class="hds-btn hds-btn-primary" id="m1-ops-gen" type="button" style="height:2.25rem;">${iconSvg('sparkle', 16)} Generate Diff Plan</button>
+            ` : opsStep === 2 ? `
+              <button class="hds-btn hds-btn-outline" id="m1-ops-cancel-foot" type="button" style="height:2.25rem;">Cancel</button>
+              <button class="hds-btn hds-btn-primary" id="m1-ops-exec" ${approvedCount === 0 ? 'disabled' : ''} type="button" style="height:2.25rem;">${iconSvg('play', 16)} Execute ${approvedCount} Approved Ops</button>
+            ` : `
+              <button class="hds-btn hds-btn-primary" id="m1-ops-done" type="button" style="height:2.25rem;">Done</button>
+            `}
+          </div>
+        </footer>
       </div>
     `;
+
+    makeDraggable(stage.querySelector('#m1-modal'), stage.querySelector('#m1-drag-handle'));
 
     stage.querySelectorAll('[data-m1-path]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -227,7 +252,8 @@ export async function renderDialogView(stage) {
   }
 
   stage.innerHTML = `
-    <div class="m1-modal">
+    <div class="m1-modal" id="m1-modal">
+      ${headerHtml}
       <div class="m1-body">
         ${sidebarHtml}
 
@@ -259,6 +285,16 @@ export async function renderDialogView(stage) {
           ` : ''}
 
           <div class="m1-row-list">
+            ${parentPath !== null ? `
+              <div class="m1-row" data-m1-path="${parentPath}" style="cursor:pointer;">
+                <span style="width:1.25rem;display:inline-flex;justify-content:center;color:#7dc8ec;">${iconSvg('folder', 15)}</span>
+                <div class="m1-row-name"><span>.. (Up one level)</span></div>
+                <span class="m1-row-fmt">DIR</span>
+                <span class="m1-row-size">—</span>
+                <span class="m1-row-date">—</span>
+                <span class="m1-row-actions"></span>
+              </div>
+            ` : ''}
             ${items.length === 0 ? `
               <div style="text-align:center;padding:2.625rem;color:#939698;border:1px dashed #2a2e32;border-radius:0.375rem;">Empty directory or no search matches.</div>
             ` : items.map((it) => `
@@ -422,9 +458,10 @@ export async function renderDialogView(stage) {
     if (await showDeleteConfirmModal(selectedItems)) { await api.remove(selectedItems.map((i) => i.path)); store.set({ selected: [] }); }
   });
 
-  stage.querySelector('#m1-ops-btn').addEventListener('click', async () => {
-    activePlan = await api.plan(lastPrompt, s.path, s.selected);
-    opsStep = 2;
+  makeDraggable(stage.querySelector('#m1-modal'), stage.querySelector('#m1-drag-handle'));
+
+  stage.querySelector('#m1-ops-btn').addEventListener('click', () => {
+    opsStep = 1;
     renderDialogView(stage);
   });
 }

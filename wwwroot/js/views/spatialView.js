@@ -1,7 +1,8 @@
 import { api } from '../api.js';
 import { store } from '../state.js';
 import { iconSvg, formatBytes } from '../icons.js';
-import { attachToHost } from '../host.js';
+import { attachToHost, applyHostTransform, attachMapPanZoom } from '../host.js';
+import { makeDraggable } from '../drag.js';
 import { showToast, showAttachConfirmationToast, showDeleteConfirmModal } from '../modals.js';
 
 let drawMode = true;
@@ -50,9 +51,9 @@ export async function renderSpatialView(stage) {
         </div>
       ` : ''}
 
-      <aside class="m2-right-panel">
+      <aside class="m2-right-panel" id="m2-right-panel">
         <div style="display:flex;flex-direction:column;gap:0.625rem;">
-          <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div id="m2-drag-handle" style="display:flex;align-items:center;gap:0.5rem;">
             <span style="color:#b8bec2;display:inline-flex;">${iconSvg('dotsVertical', 16)}</span>
             <strong class="mono" style="font-size:0.75rem;color:#fff200;letter-spacing:0.02em;">MAP INTERACTION MODE</strong>
           </div>
@@ -130,8 +131,29 @@ export async function renderSpatialView(stage) {
           ${iconSvg('link', 16)} Attach Selected (${selectedSpatial.size || files.length}) to Raptor View
         </button>
       </aside>
+
+      <div class="map-zoom-controls" aria-label="Map Zoom Controls">
+        <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" id="m2-zoom-in" type="button" title="Zoom In">+</button>
+        <button class="hds-btn hds-btn-ghost hds-btn-icon-sm" id="m2-zoom-out" type="button" title="Zoom Out">-</button>
+        <button class="hds-btn hds-btn-ghost hds-btn-sm" id="m2-zoom-reset" type="button" title="Reset Map View" style="height:1.5rem;padding:0 0.375rem;">Reset</button>
+      </div>
     </div>
   `;
+
+  makeDraggable(stage.querySelector('#m2-right-panel'), stage.querySelector('#m2-drag-handle'));
+  attachMapPanZoom(stage.querySelector('.m2-overlay'), () => !drawMode);
+  stage.querySelector('#m2-zoom-in')?.addEventListener('click', () => {
+    store.state.mapCam.zoom = Math.min(3.0, store.state.mapCam.zoom * 1.18);
+    applyHostTransform();
+  });
+  stage.querySelector('#m2-zoom-out')?.addEventListener('click', () => {
+    store.state.mapCam.zoom = Math.max(0.85, store.state.mapCam.zoom * 0.85);
+    applyHostTransform();
+  });
+  stage.querySelector('#m2-zoom-reset')?.addEventListener('click', () => {
+    store.state.mapCam = { x: 0, y: 0, zoom: 1 };
+    applyHostTransform();
+  });
 
   stage.querySelector('#m2-pan-btn').addEventListener('click', () => { drawMode = false; renderSpatialView(stage); });
   stage.querySelector('#m2-draw-btn').addEventListener('click', () => { drawMode = true; renderSpatialView(stage); });

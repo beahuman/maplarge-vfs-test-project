@@ -3,6 +3,7 @@ import { api } from './api.js';
 import { hydrateIcons, iconSvg } from './icons.js';
 import { renderHost } from './host.js';
 import { showToast } from './modals.js';
+import { makeDraggable } from './drag.js';
 import { renderDialogView } from './views/dialogView.js';
 import { renderSpatialView } from './views/spatialView.js';
 import { renderGalaxyView } from './views/galaxyView.js';
@@ -64,6 +65,7 @@ async function renderApp() {
 }
 
 hydrateIcons(document);
+makeDraggable(document.getElementById('vfs-bottom-bar'), document.querySelector('#vfs-bottom-bar .vfs-bar-grip'));
 
 triggerBtn.addEventListener('click', () => {
   if (store.state.vfsOpen) {

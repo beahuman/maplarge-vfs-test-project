@@ -58,5 +58,68 @@ export function renderHost(container) {
     return;
   }
 
-  container.innerHTML = `<img class="raptor-host-img" src="/assets/raptor-host-ui.png" alt="MapLarge Raptor California Insurance Host" />`;
+  let img = container.querySelector('.raptor-host-img');
+  if (!img) {
+    container.innerHTML = `<img class="raptor-host-img" src="/assets/raptor-host-ui.png" alt="MapLarge Raptor California Insurance Host" draggable="false" />`;
+    img = container.querySelector('.raptor-host-img');
+  }
+  applyHostTransform();
+}
+
+export function applyHostTransform() {
+  const img = document.querySelector('.raptor-host-img');
+  if (!img) return;
+  const { x, y, zoom } = store.state.mapCam || { x: 0, y: 0, zoom: 1 };
+  img.style.transformOrigin = 'center center';
+  img.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+}
+
+export function attachMapPanZoom(surfaceEl, isPanEnabledFn, onTransformChange) {
+  if (!surfaceEl) return;
+  let panning = false;
+  let startX = 0;
+  let startY = 0;
+  let origX = 0;
+  let origY = 0;
+
+  surfaceEl.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || !isPanEnabledFn()) return;
+    if (e.target.closest('aside, button, input, select, a, .m2-active-bbox-banner, .m4-chat-modal, .m2-right-panel')) return;
+    panning = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    origX = store.state.mapCam.x;
+    origY = store.state.mapCam.y;
+    surfaceEl.style.cursor = 'grabbing';
+  });
+
+  const onMove = (e) => {
+    if (!panning) return;
+    store.state.mapCam = {
+      ...store.state.mapCam,
+      x: Math.max(-600, Math.min(600, origX + (e.clientX - startX))),
+      y: Math.max(-400, Math.min(400, origY + (e.clientY - startY)))
+    };
+    applyHostTransform();
+    onTransformChange?.();
+  };
+
+  const onUp = () => {
+    if (!panning) return;
+    panning = false;
+    surfaceEl.style.cursor = isPanEnabledFn() ? 'grab' : '';
+  };
+
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+
+  surfaceEl.addEventListener('wheel', (e) => {
+    if (e.target.closest('aside, .m4-chat-modal, .m2-right-panel')) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.9;
+    const nextZoom = Math.max(0.85, Math.min(3.0, store.state.mapCam.zoom * factor));
+    store.state.mapCam = { ...store.state.mapCam, zoom: nextZoom };
+    applyHostTransform();
+    onTransformChange?.();
+  }, { passive: false });
 }
