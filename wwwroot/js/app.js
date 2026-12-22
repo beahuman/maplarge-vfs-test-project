@@ -10,9 +10,7 @@ import { renderGalaxyView } from './views/galaxyView.js';
 import { renderUltraView } from './views/ultraView.js';
 
 const hostRoot = document.getElementById('host-root');
-const triggerBtn = document.getElementById('rail-vfs-trigger');
-const triggerIcon = document.getElementById('rail-vfs-icon');
-const popover = document.getElementById('vfs-launch-popover');
+const welcomeBackdrop = document.getElementById('vfs-welcome-backdrop');
 const vfsLayer = document.getElementById('vfs-layer');
 const vfsStage = document.getElementById('vfs-stage');
 const dropzone = document.getElementById('vfs-dropzone');
@@ -33,10 +31,7 @@ async function renderApp() {
 
   renderHost(hostRoot);
 
-  const showPopover = s.popoverOpen && !s.vfsOpen;
-  triggerBtn.classList.toggle('open', showPopover || s.vfsOpen);
-  triggerIcon.innerHTML = iconSvg(showPopover ? 'x' : 'database', 16);
-  popover.classList.toggle('hidden', !showPopover);
+  welcomeBackdrop.classList.toggle('hidden', !s.welcomeOpen);
 
   if (!s.vfsOpen) {
     wasVfsOpen = false;
@@ -46,6 +41,12 @@ async function renderApp() {
   }
 
   vfsLayer.classList.remove('hidden');
+  vfsStage.classList.toggle('hidden', s.panelsHidden);
+  const closeBtn = document.getElementById('vfs-close-btn');
+  if (closeBtn) {
+    closeBtn.title = s.panelsHidden ? 'Restore panels' : 'Minimize panels';
+    closeBtn.innerHTML = iconSvg(s.panelsHidden ? 'arrowsOut' : 'x', 16);
+  }
   const modeKey = `${s.mode}:${s.ultraSubMode}`;
   if (!wasVfsOpen) {
     wasVfsOpen = true;
@@ -90,19 +91,12 @@ async function renderApp() {
 hydrateIcons(document);
 makeDraggable(document.getElementById('vfs-bottom-bar'), document.querySelector('#vfs-bottom-bar .vfs-bar-grip'));
 
-triggerBtn.addEventListener('click', () => {
-  if (store.state.vfsOpen) {
-    store.set({ vfsOpen: false, popoverOpen: false });
-  } else {
-    store.set({ popoverOpen: !store.state.popoverOpen }, false);
-  }
+document.getElementById('welcome-dismiss-btn').addEventListener('click', () => {
+  store.set({ welcomeOpen: false }, false);
 });
 
-document.getElementById('launch-pop-close').addEventListener('click', () => store.set({ popoverOpen: false }, false));
-document.querySelectorAll('[data-launch-mode]').forEach((b) => {
-  b.addEventListener('click', () => {
-    store.set({ vfsOpen: true, popoverOpen: false, mode: b.getAttribute('data-launch-mode'), ultraSubMode: 'chat' });
-  });
+document.querySelector('.vfs-bar-title')?.addEventListener('click', () => {
+  store.set({ welcomeOpen: true }, false);
 });
 
 document.getElementById('vfs-bar-path-wrap').addEventListener('click', () => {
@@ -114,7 +108,7 @@ document.getElementById('vfs-bar-path-wrap').addEventListener('click', () => {
 
 document.querySelectorAll('.vfs-bar-tab').forEach((tab) => {
   tab.addEventListener('click', () => {
-    store.set({ mode: tab.getAttribute('data-mode'), ultraSubMode: 'chat' });
+    store.set({ mode: tab.getAttribute('data-mode'), ultraSubMode: 'chat', panelsHidden: false });
   });
 });
 
@@ -131,12 +125,7 @@ document.getElementById('vfs-bar-upload').addEventListener('change', async (e) =
 });
 
 document.getElementById('vfs-close-btn').addEventListener('click', () => {
-  bottomBar.classList.remove('vfs-bar-enter');
-  bottomBar.classList.add('vfs-bar-exit');
-  setTimeout(() => {
-    bottomBar.classList.remove('vfs-bar-exit');
-    store.set({ vfsOpen: false, popoverOpen: false });
-  }, 290);
+  store.set({ panelsHidden: !store.state.panelsHidden }, false);
 });
 
 window.addEventListener('keydown', (e) => {
@@ -145,10 +134,10 @@ window.addEventListener('keydown', (e) => {
     if (!modalRoot.classList.contains('hidden')) {
       modalRoot.classList.add('hidden');
       modalRoot.innerHTML = '';
-    } else if (store.state.popoverOpen) {
-      store.set({ popoverOpen: false }, false);
-    } else if (store.state.vfsOpen) {
-      store.set({ vfsOpen: false });
+    } else if (store.state.welcomeOpen) {
+      store.set({ welcomeOpen: false }, false);
+    } else if (store.state.vfsOpen && !store.state.panelsHidden) {
+      store.set({ panelsHidden: true }, false);
     }
   }
 });

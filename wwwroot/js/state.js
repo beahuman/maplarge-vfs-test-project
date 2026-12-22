@@ -7,9 +7,10 @@ function readUrlState() {
   const rawMode = p.get('mode') || p.get('view') || 'dialog';
   return {
     host: p.get('host') === 'studio' ? 'studio' : 'raptor',
-    // Strictly closed on initial load unless ?vfs=open&autopen=1 is explicitly requested
-    vfsOpen: p.get('vfs') === 'open' && p.get('autopen') === '1',
-    popoverOpen: false,
+    // Load directly into Table / Dialog with non-interactive Welcome Popover
+    vfsOpen: p.get('vfs') !== 'closed',
+    welcomeOpen: p.get('welcome') !== '0',
+    panelsHidden: false,
     mode: ['dialog', 'spatial', 'galaxy', 'ultra'].includes(rawMode) ? rawMode : 'dialog',
     ultraSubMode: p.get('ultra') === 'tactical' ? 'tactical' : 'chat',
     path: p.get('path') ?? 'datasets/california-insurance',

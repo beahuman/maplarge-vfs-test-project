@@ -11,53 +11,51 @@
   <!-- Live MapLarge Host Application (Raptor Host UI 194:146 / Data Studio) -->
   <div id="host-root" class="host-root"></div>
 
-  <!-- Native Left-Rail VFS Trigger Button (184:223: x=2, bottom=44, 36x36) -->
-  <button class="vfs-rail-trigger" id="rail-vfs-trigger" type="button" title="Enter MapLarge VFS" aria-label="Enter MapLarge VFS">
-    <span id="rail-vfs-icon" data-icon="database" data-size="16"></span>
-  </button>
-
-  <!-- Left-Rail Launch Popover ("ENTER MAPLARGE VFS · CHOOSE MODE" 184:549) -->
-  <div id="vfs-launch-popover" class="vfs-launch-popover hidden" role="dialog" aria-label="Enter MapLarge VFS">
-    <div class="launch-pop-head">
-      <span class="launch-pop-title">ENTER MAPLARGE VFS · CHOOSE MODE</span>
-      <button class="launch-pop-close" id="launch-pop-close" type="button" aria-label="Close">
-        <span data-icon="x" data-size="16"></span>
-      </button>
-    </div>
-    <div class="launch-pop-list">
-      <button class="launch-pop-item" data-launch-mode="dialog" type="button">
-        <span class="launch-pop-ic" data-icon="table" data-size="22"></span>
-        <span class="launch-pop-text">
-          <strong>Option 1 · Raptor File Dialog + AI Staging</strong>
-          <small>Open floating VFS file table &amp; AI staging panel</small>
-        </span>
-      </button>
-      <button class="launch-pop-item" data-launch-mode="spatial" type="button">
-        <span class="launch-pop-ic" data-icon="compass" data-size="22"></span>
-        <span class="launch-pop-text">
-          <strong>Option 2 · Geo-Temporal Spatial Explorer</strong>
-          <small>Filter VFS files by map bounding box &amp; time</small>
-        </span>
-      </button>
-      <button class="launch-pop-item" data-launch-mode="galaxy" type="button">
-        <span class="launch-pop-ic" data-icon="graph" data-size="22"></span>
-        <span class="launch-pop-text">
-          <strong>Option 3 · Semantic File Galaxy + SKILL.md</strong>
-          <small>Explore file lineage graph &amp; connection cards</small>
-        </span>
-      </button>
-      <button class="launch-pop-item" data-launch-mode="ultra" type="button">
-        <span class="launch-pop-ic" data-icon="sparkle" data-size="22"></span>
-        <span class="launch-pop-text">
-          <strong>Option 4 · Agentic Chat / Intent Field</strong>
-          <small>Natural-language VFS assistant &amp; Tactical Intent Field</small>
-        </span>
-      </button>
+  <!-- Non-Interactive Welcome Popover ("Welcome to Derek's VFS Idea.") -->
+  <div id="vfs-welcome-backdrop" class="vfs-welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-pop-title">
+    <div id="vfs-welcome-popover" class="vfs-welcome-popover">
+      <div class="welcome-pop-head">
+        <h2 id="welcome-pop-title" class="welcome-pop-title">Welcome to Derek's VFS Idea.</h2>
+      </div>
+      <p class="welcome-pop-lead">Use the floating VFS Control Bar at the bottom of the screen to navigate folders, upload files, copy deep links, and switch between all four workspace modalities. Every floating panel and the Control Bar can be dragged freely over the host application.</p>
+      <div class="welcome-pop-list">
+        <div class="welcome-pop-card">
+          <span class="welcome-pop-ic" data-icon="table" data-size="22"></span>
+          <div class="welcome-pop-text">
+            <strong>Option 1 · Raptor File Dialog + AI Staging</strong>
+            <small>Floating VFS file table, folder browser &amp; AI staging workflow</small>
+          </div>
+        </div>
+        <div class="welcome-pop-card">
+          <span class="welcome-pop-ic" data-icon="compass" data-size="22"></span>
+          <div class="welcome-pop-text">
+            <strong>Option 2 · Geo-Temporal Spatial Explorer</strong>
+            <small>Filter VFS datasets by interactive map bounding box &amp; time</small>
+          </div>
+        </div>
+        <div class="welcome-pop-card">
+          <span class="welcome-pop-ic" data-icon="graph" data-size="22"></span>
+          <div class="welcome-pop-text">
+            <strong>Option 3 · Semantic File Galaxy + SKILL.md</strong>
+            <small>3D file lineage graph, physics controls &amp; connection cards</small>
+          </div>
+        </div>
+        <div class="welcome-pop-card">
+          <span class="welcome-pop-ic" data-icon="sparkle" data-size="22"></span>
+          <div class="welcome-pop-text">
+            <strong>Option 4 · Agentic Chat / Intent Field</strong>
+            <small>Natural-language Mappy assistant &amp; Tactical Intent Field</small>
+          </div>
+        </div>
+      </div>
+      <div class="welcome-pop-foot">
+        <button class="hds-btn hds-btn-primary welcome-dismiss-btn" id="welcome-dismiss-btn" type="button">Ok. Let's Go</button>
+      </div>
     </div>
   </div>
 
   <!-- VFS Viewport Container (194:152: 48px top/left/right, 24px bottom) -->
-  <div id="vfs-layer" class="vfs-viewport-container hidden">
+  <div id="vfs-layer" class="vfs-viewport-container">
     <div id="vfs-stage" class="vfs-stage"></div>
 
     <!-- Floating Bottom Main Menu Bar (VFS Top Bar 194:3517) -->
